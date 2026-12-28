@@ -67,9 +67,9 @@ script:
 
 
 # First add some customizations:
-homeassistant:
-  customize:
-    package.node_anchors:
+# homeassistant:
+#   customize:
+#     package.node_anchors:
       # Add node-anchor for identification of code-location for created sensors
       # solution_attribute_to_entity: &solution_attribute
         # solution: "KidL Light"

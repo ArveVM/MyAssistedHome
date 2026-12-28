@@ -7,6 +7,13 @@ homeassistant:
         solution: Livingroom
 
 
+media_player:
+  - platform: group
+    name: "Livingroom speakerGroup"
+    unique_id: livingroom_speakergroup
+    entities:
+      - media_player.livingroom_symfonisk
+
 light:
   - platform: group
     name: Livingroom Lights group
@@ -15,7 +22,7 @@ light:
       - light.livingroom_light_lounge
       - light.livingroom_light_windowstrip
       - light.livingroom_soyle
-      - light.stick_animals_plug
+
 
  # - platform: template
  #   lights:
@@ -134,4 +141,4 @@ cover:
     entities:
       - cover.livingroom_blind1
       - cover.livingroom_blind2
-      - cover.livingroom_blind3
+      # - cover.livingroom_blind3

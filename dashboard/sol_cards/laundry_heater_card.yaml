@@ -297,7 +297,8 @@ entities:
     variables:
       ulm_chip_electric_consumption: sensor.laundry_heater_puck_power
       ulm_chip_electric_price: false
-    tap_action: more_info
+    tap_action:
+      action: more-info
     hold_action:
       action: fire-dom-event
       browser_mod:

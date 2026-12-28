@@ -1,0 +1,82 @@
+# ArveVM; Kitchen tablet main view - starter: weather forecast + kitchen area card
+title: "Kitchen"
+path: "tablet_home"
+
+cards:
+  # # ----------  Weather -----------
+  - type: custom:clock-weather-card
+    entity: weather.mylocation
+    # forecast_type: daily
+    # show_current: true
+    # show_forecast: true
+
+  # ArveVM; native forecast features on tile cards
+  - type: heading
+    heading: Forecast
+    icon: mdi:weather-cloudy
+
+
+  - type: tile
+    entity: weather.mylocation
+    name: Daily forecast
+    features:
+      - type: "temperature-forecast"
+        forecast_type: daily
+        days_to_show: 6
+        show_labels: true
+
+  - type: tile
+    entity: weather.mylocation
+    name: Hourly forecast
+    features:
+      - type: "temperature-forecast"
+        forecast_type: hourly
+        hours_to_show: 24
+
+  - type: tile
+    entity: weather.mylocation
+    name: Daily precipitation
+    icon: mdi:weather-pouring
+    hide_state: true
+    features_position: inline
+    features:
+      - type: "precipitation-forecast"
+        forecast_type: daily
+        days_to_show: 6
+        precipitation_type: amount
+
+  # ArveVM; same view as the weather more-info dialog: now + details + daily forecast
+  - type: weather-forecast
+    entity: weather.mylocation
+    forecast_type: daily
+    show_current: true
+    show_forecast: true
+    secondary_info_attribute: wind_speed
+
+  # ArveVM; sun and moon - sunrise, sunset, sun position
+  - type: custom:horizon-card
+    use12hourClock: false
+
+  # # ----------  Area -----------
+  - !include ../area_cards/kitchen_area_card.yaml
+
+  - !include ../area_cards/kitchen_light_tile_card.yaml
+
+  - type: tile
+    entity: sensor.kitchen_thp_temperature
+    name: Kitchen temperature
+    # ArveVM; tap opens the heat pump card as popup
+    tap_action:
+      action: fire-dom-event
+      browser_mod:
+        service: browser_mod.popup
+        data:
+          title: Kitchen heat pump
+          content: !include ../area_cards/kitchen_heatpump_card.yaml
+    features:
+      - type: "trend-graph"
+        hours_to_show: 24
+        detail: true
+
+  # # ----------  Solutions -----------
+  - !include ../sol_cards/hod_card.yaml

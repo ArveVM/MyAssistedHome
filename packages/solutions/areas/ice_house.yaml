@@ -1,4 +1,52 @@
-# entity: binary_sensor.laundry_room_status
+# ArveVM; Ice house: lights, room status, and the IKEA remote (heater + grill light)
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-IceHouse
+# Idea: -
+
+homeassistant:
+  customize:
+    package.node_anchors:
+      # ArveVM; INPUT - change to your own entities:
+      remote: &icehouse_remote event.icehouse_switch_ikea4_action   # AVM; z2m event-entity for the IKEA 5-button remote
+      heater: &icehouse_heater switch.icehouse_heater                # AVM; 2000W heater on IKEA plug
+      grill_light: &icehouse_grill_light switch.icehouse_light_grill
+
+
+automation:
+  - id: '1667304278679'   # AVM; same id as the old UI automation, keeps automation.icehouse_switch_ikea4
+    alias: IceHouse switch Ikea4
+    description: IKEA remote in the ice house - right arrow toggles heater, left arrow toggles grill light
+    mode: single
+    triggers:
+      - id: press   # AVM; event-entity, every state change is a press - filtered on event_type below
+        trigger: state
+        entity_id: *icehouse_remote
+        not_from:
+          - unavailable
+          - unknown
+        not_to:
+          - unavailable
+          - unknown
+    actions:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: *icehouse_remote
+                attribute: event_type
+                state: arrow_right_click
+            sequence:
+              - action: switch.toggle
+                target:
+                  entity_id: *icehouse_heater
+          - conditions:
+              - condition: state
+                entity_id: *icehouse_remote
+                attribute: event_type
+                state: arrow_left_click
+            sequence:
+              - action: switch.toggle
+                target:
+                  entity_id: *icehouse_grill_light
+
 
 template:
   - binary_sensor:

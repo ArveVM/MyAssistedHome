@@ -1,0 +1,102 @@
+# ArveVM; Kitchen lights with native tile cards (replacement for the mushroom-based kitchen_light_card.yaml)
+# Tap = toggle, tap on icon = more-info
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Kitchen lights
+    icon: mdi:lightbulb-group
+
+  # ArveVM; all kitchen lights (z2m group) with full controls
+
+  # ArveVM; dimmable lights - brightness slider in the tile
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: light.kitchen_light1_z2m
+        name: All lights
+        state_content:
+          - state
+          - last_changed
+        tap_action:
+          action: toggle
+        features:
+          - type: light-brightness
+          - type: light-color-temp
+
+
+      - type: tile
+        entity: light.kitchen_light_sink
+        name: Sink
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle
+        features:
+          - type: light-brightness
+
+      - type: tile
+        entity: light.kitchen_light_tablebulb
+        name: Table
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle
+        features:
+          - type: light-brightness
+
+      - type: tile
+        entity: light.kitchen_light_windowstrip
+        name: Windowstrip
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle
+        features:
+          - type: light-brightness
+
+  # ArveVM; on/off lights - compact tiles
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: light.kitchen_light_spot4
+        name: 4spot
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle
+
+      - type: tile
+        entity: light.kitchen_light_pendant
+        name: Pendant
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle
+
+      - type: tile
+        entity: light.kitchen_light_ball
+        name: Ball
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle
+
+      - type: tile
+        entity: light.kitchen_light_readinglight
+        name: Readinglight
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle
+
+      - type: tile
+        entity: light.kitchen_light_kubbelys
+        name: Kubbelys
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle
+
+      - type: tile
+        entity: light.kitchen_light_tealights
+        name: Telys
+        state_content: [state, last_changed]
+        tap_action:
+          action: toggle

@@ -47,7 +47,7 @@ homeassistant:
       <<: *package_attribute
     sensor.dishwasher_energy_monthly:
       <<: *package_attribute
-    automation.dishwasher_status:
+    automation.dishwasher_set_status:
       <<: *package_attribute
 
 input_boolean:

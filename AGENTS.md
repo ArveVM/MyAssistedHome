@@ -43,6 +43,7 @@ Solutions are being restructured **one at a time** (a 10+ month job). Work only 
 - **Naming:** `<solution>_<what>`, e.g. `timer.coffeemaker_ready` paired with `input_number.coffeemaker_ready_min`. Put the unit in setting names (`_min`). Template entities use the modern `template:` format with `unique_id`.
 - User-tunable parameters are `input_number`/`input_*` helpers shown on the solution's dashboard card, not hard-coded values.
 - **One main script per solution** (e.g. `script.coffeemaker_start`). Buttons, dashboards, voice, NFC tags and other automations call it, so a new input never needs changes in the solution. A device's own automation (e.g. `kitchen_switch3.yaml` for the Namron K8) calls that script instead of being listed in the solution.
+  - **Ask first:** for a new solution, ask whether the action can be started from more than one source (button, dashboard, voice, NFC, other solutions). If yes, put it in the main script. If it only ever runs from its own trigger (e.g. one message at a set time), put the actions directly in the automation and skip the script.
 - **One automation per solution** where practical: trigger `id:`s plus a `choose:` with one branch per trigger.
 - **Messages:** speak with `script.announce` (fields `message`, `speakers` or `floor`, `volume`) and push to phones with `script.notify_phones` (`group: parents|kids|family`, `message`, `title`, `data`, `persistent`). Both are in `solutions/general/notify.yaml`. Use them instead of calling `tts.*` or `notify.*` directly.
 
@@ -63,6 +64,7 @@ Solutions are being restructured **one at a time** (a 10+ month job). Work only 
 - `sol_cards/` has one `<solution>_card.yaml` and/or `<solution>_chip.yaml` per solution. A chip file must be included under the `chips:` list of a `custom:mushroom-chips-card`.
 - `area_cards/` and `backend_cards/` hold per-area cards and server/Unraid cards.
 - Card files reuse the same `package.node_anchors` header trick for local variables. Some use the `lovelace_gen` custom component for Jinja and variable injection into included cards.
+- **New views, dashboards and cards are always made in YAML** here, not in the GUI, so they stay structured and can be shared. Existing GUI dashboards can stay until they are cleaned up or moved.
 - `_cards_old/` is retired and git-ignored.
 
 ## Every solution has a wiki page
@@ -91,3 +93,11 @@ Adding a solution touches four places: the package in `packages/solutions/`, its
 The repo is public, and `.gitignore` decides what is shared. It ignores secrets (`secrets.yaml`, `secrets_google_*`), `.storage/`, `custom_components/`, `blueprints/`, `www/`, `tts/`, the DB and logs, the UI-managed `automations/scenes/scripts.yaml`, and `packages/solutions_draft/`. The bottom of `.gitignore` also lists individual package and card files that are kept private on purpose. Check there before assuming a file is tracked, and don't move private content into tracked files.
 
 Never read or edit `secrets.yaml`, `secrets_*.json`, `.storage/`, or `home-assistant_v2.db*` (a multi-GB SQLite DB in use by the running HA). Reference secrets only through `!secret <key>`.
+
+## Anonymity: no real names
+
+The family's real names must never appear in tracked files or the wiki. Live data (calendar entries, sensor states, phone and device names, TTS messages) can hold real names. Read them freely, but don't copy them into YAML, comments, examples or documentation.
+
+Use these placeholders instead: **Dad**, **Mom**, **KidL**, **KidM**, **KidS**, and **guests**. For example, write `HoD: KidL`, not the child's real name, and `sensor.hod_helper = KidL`.
+
+The same applies to anything else that identifies the household (email addresses, home address, phone numbers). `ArveVM` is the public GitHub handle and is fine to use.

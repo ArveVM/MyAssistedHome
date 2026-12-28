@@ -1,0 +1,187 @@
+# ArveVM; Solution Helper of the Day (HoD) - today's helper from "HoD: <name>" calendar entries, and timed HoD:/msg: entries spoken on speakers
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Helper-Of-The-Day
+# ArveVM; later used for chores for the helper
+
+homeassistant:
+  customize:
+    package.node_anchors:
+      # ArveVM; INPUT - change to your own entities:
+      hod_calendar: &hod_calendar calendar.ha_shared   # calendar holding the HoD:/msg: entries
+      hod_prefix: &hod_prefix "HoD:"                   # helper-entry prefix, case-insensitive
+      hod_msg_prefix: &hod_msg_prefix "msg:"           # plain-message prefix, case-insensitive
+      hod_speakers: &hod_speakers                      # speakers for the messages
+        - media_player.kitchen_speakergroup
+        - media_player.kids_speakergroup
+        # - media_player.smartclock_kids
+        - media_player.livingroom_speakergroup
+
+
+# Settings / status - shown on the dashboard
+input_datetime:
+  hod_last_spoken:
+    name: "HoD last spoken"
+    icon: mdi:clock-check
+    has_date: true
+    has_time: true
+
+input_number:
+  hod_volume:
+    name: "HoD message volume"
+    icon: mdi:volume-high
+    min: 0.1
+    max: 1
+    step: 0.05
+    mode: slider
+
+input_text:
+  hod_last_message:
+    name: "HoD last message"
+    icon: mdi:message-text
+    max: 255
+
+
+# The one "verb" of this solution - call it from anything: automation, dashboard, voice, NFC
+script:
+  hod_notify:
+    alias: "HoD notify"
+    description: "Speak a message on the HoD speakers, store it as last message and stamp the time. Without message = repeat the last message"
+    icon: mdi:account-star
+    mode: queued
+    max: 10
+    fields:
+      message:
+        description: "What to say. Empty = repeat input_text.hod_last_message"
+        selector:
+          text:
+            multiline: true
+    variables:
+      text: >
+        {% set m = (message | default('', true) | string) | trim %}
+        {% set last = states('input_text.hod_last_message') | trim %}
+        {{ m if m else (last if last not in ['unknown', 'unavailable'] else '') }}
+    sequence:
+      - condition: template
+        value_template: "{{ text != '' }}"
+      # ArveVM; waits until spoken, so the time below is when it was said
+      - action: script.announce
+        data:
+          speakers: *hod_speakers
+          # ArveVM; announce sets this volume while speaking, then restores each speaker's old volume
+          volume: "{{ states('input_number.hod_volume') | float(0.6) }}"
+          message: "{{ text }}"
+      # ArveVM; input_text holds max 255 characters - the full text is spoken, the stored copy may be cut
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hod_last_message
+        data:
+          value: "{{ text[:255] }}"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.hod_last_spoken
+        data:
+          timestamp: "{{ now().timestamp() }}"
+
+
+automation:
+  - id: hod
+    alias: "HoD"
+    description: "Speak timed HoD:/msg: calendar entries at their start time. All-day entries are ignored"
+    mode: queued
+    max: 10
+    triggers:
+      - trigger: calendar
+        event: start
+        offset: "0:0:0"
+        entity_id: *hod_calendar
+        id: calendar
+    conditions:
+      - condition: template
+        value_template: "{{ not trigger.calendar_event.all_day }}"
+    actions:
+      - variables:
+          hod_prefix: *hod_prefix
+          hod_msg_prefix: *hod_msg_prefix
+          title: "{{ trigger.calendar_event.summary | default('', true) | trim }}"
+          # ArveVM; line breaks in the description become ". " for a pause in the speech
+          body: >
+            {{ trigger.calendar_event.description | default('', true) | replace('\r', '')
+               | regex_replace('\s*\n\s*', '. ') | trim }}
+      - choose:
+          # ArveVM; "HoD: <name>" -> "<name>! <description>"
+          - conditions:
+              - condition: trigger
+                id: calendar
+              - condition: template
+                value_template: "{{ (title | lower).startswith(hod_prefix | lower) }}"
+            sequence:
+              - action: script.turn_on
+                target:
+                  entity_id: script.hod_notify
+                data:
+                  variables:
+                    message: >
+                      {% set name = title[hod_prefix | length:] | trim %}
+                      {{ name }}! {{ body if body else 'Spør ein vaksen kva du skal gjere!!' }}
+          # ArveVM; "msg: <title>" -> "<title>. <description>" - does not touch the helper
+          - conditions:
+              - condition: trigger
+                id: calendar
+              - condition: template
+                value_template: "{{ (title | lower).startswith(hod_msg_prefix | lower) }}"
+            sequence:
+              - action: script.turn_on
+                target:
+                  entity_id: script.hod_notify
+                data:
+                  variables:
+                    message: >
+                      {% set t = title[hod_msg_prefix | length:] | trim %}
+                      {{ [t, body] | select | join('. ') }}
+
+
+template:
+  # ArveVM; calendar-sync can lag (Google/CalDAV), so re-read every 15 min as well as at midnight
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+      - trigger: time
+        at: "00:00:10"
+      - trigger: time_pattern
+        minutes: "/15"
+    action:
+      - variables:
+          hod_calendar: *hod_calendar
+          hod_prefix: *hod_prefix
+      - action: calendar.get_events
+        target:
+          entity_id: *hod_calendar
+        data:
+          start_date_time: "{{ today_at() }}"
+          end_date_time: "{{ today_at() + timedelta(days=1) }}"
+        response_variable: hod_events
+      # ArveVM; today's timed HoD-entries (case-insensitive prefix), and the names after the prefix
+      # ArveVM; all-day entries have a date-only start (no "T") and are ignored
+      - variables:
+          hod_titles: >
+            {% set p = hod_prefix | lower %}
+            {% set ns = namespace(t=[]) %}
+            {% for e in hod_events[hod_calendar].events %}
+              {% if 'T' in (e.start | string) and (e.summary | lower).startswith(p) %}{% set ns.t = ns.t + [e.summary] %}{% endif %}
+            {% endfor %}
+            {{ ns.t }}
+          hod_names: >
+            {% set n = hod_prefix | length %}
+            {% set ns = namespace(n=[]) %}
+            {% for s in hod_titles %}{% set ns.n = ns.n + [s[n:] | trim] %}{% endfor %}
+            {{ ns.n }}
+    sensor:
+      - name: "HoD helper"
+        unique_id: hod_helper
+        icon: mdi:account-star
+        # ArveVM; name after the prefix, e.g. "HoD: KidL" -> KidL. "none" when no timed entry today
+        state: "{{ hod_names[0] if hod_names else 'none' }}"
+        attributes:
+          event: "{{ hod_titles[0] if hod_titles else '' }}"
+          helpers_today: "{{ hod_names }}"

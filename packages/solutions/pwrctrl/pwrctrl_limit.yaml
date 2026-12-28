@@ -71,6 +71,10 @@ template:
       - name: "PwrCtr Limit restHour increase possible"
         unique_id: 5cd06e0a-4361-4214-9237-1ab4c3fa68e3
         unit_of_measurement: "kW"
+        # ArveVM; unavailable instead of template errors when total power or hour-trend has no value
+        availability: >
+          {{ has_value('sensor.pwrctrl_use_total_power')
+             and has_value('sensor.pwrctrl_limit_fullhour_trend') }}
         state: >
           {% set currentusage = (states('sensor.pwrctrl_use_total_power') | float) / 1000 %}
           {% set hourtrend = states('sensor.pwrctrl_limit_fullhour_trend') | float %}
@@ -110,7 +114,7 @@ template:
           <<: *solution_attribute
           trend: "{{ states('sensor.pwrctrl_limit_fullhour_trend') | float(default=0) }}"
           limit: "{{ states('input_number.pwrctrl_limit_capacity_limit') | float(default=9.8) }}"
-          increase: "{{ states('sensor.pwrctr_limit_increase_possible') | float(default=9.8) }}"
+          increase: "{{ states('sensor.pwrctr_limit_resthour_increase_possible') | float(default=9.8) }}"
         state: >
           {% set trend = states('sensor.pwrctrl_limit_fullhour_trend') | float(default=0)%}
           {% set limit = states('input_number.pwrctrl_limit_capacity_limit') | float(default=9.8) %}

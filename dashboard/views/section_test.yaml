@@ -6,10 +6,14 @@ max_columns: 4
 title: SectionTest
 path: sectiontest
 sections:
+  - !include ../_cards_draft/bokashi_timer_card2.yaml
   - type: grid
     cards:
       - type: heading
-        heading: New section
+        heading: Shared reference settings
+        heading_style: title
+      - !include ../_cards_draft/bokashi_timer_card.yaml
+      - !include ../_cards_draft/bokashi_settings_card.yaml
       - type: heading
         icon: mdi:fridge
         heading: Kitchen

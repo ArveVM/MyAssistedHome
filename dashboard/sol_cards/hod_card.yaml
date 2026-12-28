@@ -1,0 +1,48 @@
+# ArveVM; Helper of the Day (HoD) - today's helper, the last spoken message and when, a "repeat" button and volume
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Helper-Of-The-Day
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Helper of the Day
+    icon: mdi:account-star
+
+  - type: tile
+    entity: sensor.hod_helper
+    name: Today's helper
+
+  # ArveVM; tap opens the text field - edit it and press "Repeat message" to say your own text
+  - type: tile
+    entity: input_text.hod_last_message
+    name: Last message
+    tap_action:
+      action: more-info
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: input_datetime.hod_last_spoken
+        name: Last spoken
+        tap_action:
+          action: more-info
+
+      # ArveVM; tap runs the script without message = repeat the last message (and stamp the time)
+      - type: tile
+        entity: script.hod_notify
+        name: Repeat message
+        icon: mdi:bullhorn
+        tap_action:
+          action: perform-action
+          perform_action: script.hod_notify
+        icon_tap_action:
+          action: perform-action
+          perform_action: script.hod_notify
+
+  - type: tile
+    entity: input_number.hod_volume
+    name: Volume
+    features:
+      - type: numeric-input
+        style: slider

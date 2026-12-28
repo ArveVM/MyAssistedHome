@@ -32,3 +32,10 @@ template:
       # Area - manually added in GUI to area
 
 
+media_player:
+  - platform: group
+    name: "Kitchen speakerGroup"
+    unique_id: kitchen_speakergroup
+    entities:
+      - media_player.kitchen_symfonisk
+      - media_player.kitchen_googlemini

@@ -103,48 +103,7 @@ cards:
               content:
                 type: vertical-stack
                 cards:
-                  - type: horizontal-stack
-                    cards:
-                      - type: tile
-                        entity: sensor.kitchen_thp_temperature
-                      - type: tile
-                        entity: binary_sensor.kitchen_heatpump_running
-                      - type: tile
-                        entity: sensor.kitchen_heatpump_plug_power
-                  - type: custom:mushroom-number-card
-                    entity: input_number.kitchen_heatpump_target
-                    display_mode: buttons
-                  - type: custom:scheduler-card
-                    include:
-                      - input_number.kitchen_heatpump_target
-                    exclude: []
-                    customize:
-                      climate.kitchen_heatpump:
-                        exclude_actions:
-                          - auto
-                          - cool
-                    sort_by:
-                      - relative-time
-                      - state
-                    title: false
-                    discover_existing: true
-                    display_options:
-                      primary_info: '{entity}: {action}'
-                      secondary_info:
-                        - relative-time
-                        - additional-tasks
-                      icon: action
-
-                  - type: tile
-                    entity: climate.kitchen_heatpump
-                    vertical: false
-                    features:
-                      - type: target-temperature
-                      - type: climate-hvac-modes
-                        hvac_modes:
-                          - fan_only
-                          - heat
-                          - 'off'
+                  - !include kitchen_heatpump_card.yaml
 
       - type: template
         entity: binary_sensor.kitchen_door_contact

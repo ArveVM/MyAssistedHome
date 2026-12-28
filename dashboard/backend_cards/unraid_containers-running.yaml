@@ -184,7 +184,7 @@ cards:
                         box-shadow: none;
                         background-color: rgba(0,0,0,0);
                       }
-                  hold_Action:
+                  hold_action:
                     action: more-info
                   tap_action:
                     action: more-info
@@ -227,7 +227,7 @@ cards:
                         box-shadow: none;
                         background-color: rgba(0,0,0,0);
                       }
-                  hold_Action:
+                  hold_action:
                     action: more-info
                   tap_action:
                     action: more-info
@@ -270,7 +270,7 @@ cards:
                         box-shadow: none;
                         background-color: rgba(0,0,0,0);
                       }
-                  hold_Action:
+                  hold_action:
                     action: more-info
                   tap_action:
                     action: more-info

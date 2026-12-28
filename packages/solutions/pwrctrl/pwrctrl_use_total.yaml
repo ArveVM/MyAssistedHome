@@ -37,6 +37,10 @@ utility_meter:
 template:
   - sensor:
       - name: PwrCtrl Use Total power
+        # ArveVM; unique_id added later - entity_id stays sensor.pwrctrl_use_total_power (from the name)
+        unique_id: pwrctrl_use_total_power
+        # ArveVM; unavailable (not 'unknown' passed on) when the meter reader has no value
+        availability: "{{ has_value('sensor.evahan_power') }}"
         unit_of_measurement: W
         state: >
           {{ states('sensor.evahan_power') }}

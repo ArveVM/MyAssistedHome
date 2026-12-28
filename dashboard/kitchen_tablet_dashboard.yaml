@@ -1,0 +1,6 @@
+# ArveVM; Kitchen tablet - wall-mounted family dashboard in the kitchen
+# Views are added manually, so I control which ones and in what order.
+
+title: "Kitchen Tablet"
+views:
+  - !include views/kitchen_tablet_view.yaml

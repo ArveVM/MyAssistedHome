@@ -52,3 +52,10 @@ lovelace:
       show_in_sidebar: false
       filename: dashboard/kidm_tablet_dashboard.yaml
 
+
+    kitchen-tablet:
+      mode: yaml
+      title: Kitchen Tablet
+      icon: mdi:tablet-dashboard
+      show_in_sidebar: false
+      filename: dashboard/kitchen_tablet_dashboard.yaml

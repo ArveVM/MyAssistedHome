@@ -1,48 +1,49 @@
-
-# curticy of https://github.com/EvisHome/Home-Assistant/tree/main/dashboards/unraid
-
-
+# ArveVM; Unraid array disks as native tile cards with bar-gauge
+# auto-entities finds all disk-usage sensors; one filter per severity level sets the tile color (filters don't overlap)
+# Idea: https://github.com/EvisHome/Home-Assistant/tree/main/dashboards/unraid
 
 type: custom:auto-entities
 card:
-  type: entities
-  show_header_toggle: false
-  title: Array Disks
-  state_color: false
+  type: grid
+  columns: 1
+  square: false
+card_param: cards
+sort:
+  method: entity_id
 filter:
   include:
-    - entity_id: '*_mnt_disk*used_percent'
+    # ArveVM; over 75% = red
+    - entity_id: "*_mnt_disk*used_percent"
+      state: "> 75"
       options:
-        type: custom:bar-card
-        entities:
-          - icon: mdi:harddisk
-            unit_of_measurement: '%'
+        type: tile
+        icon: mdi:harddisk
+        color: red
+        features_position: inline
+        features: &disk_features
+          - type: bar-gauge
             min: 0
             max: 100
-            color: darkgreen
-        severity:
-          - color: green
-            from: 0
-            to: 50
-          - color: darkorange
-            from: 51
-            to: 75
-          - color: red
-            from: 76
-            to: 100
-        card_mod:
-          style: |
-            :host {
-              box-shadow: none;
-            }
-            bar-card-currentbar, bar-card-backgroundbar {
-              border-radius: 0px;
-            }
-            ha-card {
-              box-shadow: none;
-              margin: -10px
-            }
-            bar-card-name, bar-card-value {
-              color: black;
-              font-weight: normal;
-            }
+
+    # ArveVM; 51-75% = orange
+    - entity_id: "*_mnt_disk*used_percent"
+      state: "> 50"
+      not:
+        state: "> 75"
+      options:
+        type: tile
+        icon: mdi:harddisk
+        color: orange
+        features_position: inline
+        features: *disk_features
+
+    # ArveVM; 0-50% = green
+    - entity_id: "*_mnt_disk*used_percent"
+      not:
+        state: "> 50"
+      options:
+        type: tile
+        icon: mdi:harddisk
+        color: green
+        features_position: inline
+        features: *disk_features

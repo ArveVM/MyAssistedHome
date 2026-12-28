@@ -48,8 +48,8 @@ homeassistant:
       <<: *solution_attribute
     automation.hotwater_temp_adjust_thermostat:
       <<: *solution_attribute
-    automation.hotwater_temp_thermostat:
-      <<: *solution_attribute
+    # automation.hotwater_temp_thermostat:
+    #   <<: *solution_attribute
     automation.hotwater_temp_auto_off:
       <<: *solution_attribute
     automation.hotwater_temp_auto_on:

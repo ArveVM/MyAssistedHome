@@ -14,3 +14,9 @@ template:
         attributes:
           linen_alert: "{{ 'Problem!' if (states('alert.kids_linen_alert') != 'idle') else 'OK'}}"
 
+media_player:
+  - platform: group
+    name: "KidS speakerGroup"
+    unique_id: kids_speakergroup
+    entities:
+      - media_player.smartclock_kids

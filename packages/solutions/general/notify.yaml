@@ -60,26 +60,40 @@ script:
         {% else %}
           {{ announce }}
         {% endif %}
-      # remember current volume, to restore it afterwards
-      old_volumes: >
-        {% set ns = namespace(v=[]) %}
-        {% for e in targets %}
-          {% set ns.v = ns.v + [[e, state_attr(e, 'volume_level')]] %}
-        {% endfor %}
-        {{ ns.v }}
+      # ArveVM; speaker-groups expanded to their member speakers, unavailable ones skipped
+      # ArveVM; (a group never shows 'playing' and reports an average volume, so work on the members)
+      players: >
+        {{ expand(targets) | rejectattr('state', 'in', ['unavailable', 'unknown'])
+           | map(attribute='entity_id') | unique | list }}
       set_volume: "{{ volume is defined and volume | float(0) > 0 }}"
 
     sequence:
       - condition: template
-        value_template: "{{ targets | count > 0 }}"
+        value_template: "{{ players | count > 0 }}"
+
+      # ArveVM; read each speaker's volume now (each run, also queued ones), to restore it afterwards.
+      # ArveVM; only speakers that support volume_set (feature 4). An idle Cast ('off') has no volume - it keeps the message volume
+      - variables:
+          vol_players_list: >
+            {% set ns = namespace(p=[]) %}
+            {% for e in players %}
+              {% if (state_attr(e, 'supported_features') | int(0)) | bitwise_and(4) > 0 %}{% set ns.p = ns.p + [e] %}{% endif %}
+            {% endfor %}
+            {{ ns.p }}
+          old_volumes: >
+            {% set ns = namespace(v=[]) %}
+            {% for e in vol_players_list %}
+              {% set ns.v = ns.v + [[e, state_attr(e, 'volume_level')]] %}
+            {% endfor %}
+            {{ ns.v }}
 
       - if:
           - condition: template
-            value_template: "{{ set_volume }}"
+            value_template: "{{ set_volume and vol_players_list | count > 0 }}"
         then:
           - action: media_player.volume_set
             target:
-              entity_id: "{{ targets }}"
+              entity_id: "{{ vol_players_list }}"
             data:
               volume_level: "{{ volume }}"
 
@@ -87,16 +101,20 @@ script:
         target:
           entity_id: *tts_engine
         data:
-          media_player_entity_id: "{{ targets }}"
+          media_player_entity_id: "{{ players }}"
           message: "{{ message }}"
           cache: true
 
-      # wait until speakers are done talking (max 60s)
-      - delay: 2
+      # ArveVM; wait until a speaker has started (Cast can be slow, max 15s), then until all are done (max 60s)
       - wait_template: >
-          {{ targets | select('is_state', 'playing') | list | count == 0 }}
+          {{ players | select('is_state', 'playing') | list | count > 0 }}
+        timeout: 15
+        continue_on_timeout: true
+      - wait_template: >
+          {{ players | select('is_state', 'playing') | list | count == 0 }}
         timeout: 60
         continue_on_timeout: true
+      - delay: 1
 
       - if:
           - condition: template

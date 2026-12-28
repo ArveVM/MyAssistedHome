@@ -167,14 +167,14 @@ powercalc:
                   fixed:
                     power: 71
                   standby_power: 0.2
-                - entity_id: media_player.symfonisk    #Ikea bookshelf
+                - entity_id: media_player.kitchen_symfonisk    #Ikea bookshelf
                   <<: &ikea_bookshelf
                     fixed:
                       states_power:
                         playing: 8.3
-                        paused: 4.4
-                        idle: 4.4
-                - entity_id: media_player.symfonisk_bookshelf    #Ikea bookshelf
+                        paused: 2.25
+                        idle: 1.5
+                - entity_id: media_player.livingroom_symfonisk    #Ikea bookshelf
                   <<: *ikea_bookshelf
 
 

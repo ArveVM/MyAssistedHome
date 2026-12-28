@@ -227,6 +227,10 @@ cards:
             content: |
               # Card-test:
               
+          - !include ../_cards_draft/bokashi_timer_card2.yaml
+          - !include ../_cards_draft/bokashi_timer_card.yaml
+          - !include ../_cards_draft/bokashi_settings_card.yaml
+
           - !include ../sol_cards/pwrctrl_limit_card.yaml
           - !include ../backend_cards/unraid_arraysize_card.yaml
           - !include ../backend_cards/unraid_arraydisks_card.yaml
