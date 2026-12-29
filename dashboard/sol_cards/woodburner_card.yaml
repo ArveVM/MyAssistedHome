@@ -1,0 +1,64 @@
+# ArveVM; Woodburner - running or not, both temperatures, the difference and how fast it changes
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Woodburner
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Woodburner
+    icon: mdi:fireplace
+
+  - type: tile
+    entity: binary_sensor.woodburner_running
+    name: Running
+    icon: mdi:fire
+    color: orange
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: sensor.livingroom_woodburner_thp_temperature
+        name: By the woodburner
+      - type: tile
+        entity: sensor.livingroom_vindstyrka_temperature
+        name: In the room
+
+      # ArveVM; assumed heat output when running, not measured
+      - type: tile
+        entity: sensor.woodburner_power
+        name: Heat now (assumed)
+      - type: tile
+        entity: sensor.woodburner_energy
+        name: Heat total (assumed)
+
+      # ArveVM; above 1.8 °C = running
+      - type: tile
+        entity: sensor.woodburner_tempdiff
+        name: Difference
+        icon: mdi:thermometer-plus
+      - type: tile
+        entity: sensor.woodburner_tempdiff_change_per_hour
+        name: Difference, change
+        icon: mdi:trending-up
+
+      - type: tile
+        entity: sensor.woodburner_temperature_change_per_hour_30min
+        name: Change, 30 min
+        icon: mdi:trending-up
+      - type: tile
+        entity: sensor.woodburner_temperature_change_per_hour_10min
+        name: Change, 10 min
+        icon: mdi:trending-up
+
+  - type: history-graph
+    hours_to_show: 24
+    entities:
+      - entity: sensor.livingroom_woodburner_thp_temperature
+        name: By the woodburner
+      - entity: sensor.livingroom_vindstyrka_temperature
+        name: In the room
+      - entity: sensor.woodburner_tempdiff
+        name: Difference
+      - entity: binary_sensor.woodburner_running
+        name: Running

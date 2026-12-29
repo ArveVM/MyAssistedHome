@@ -3,24 +3,24 @@
 #
 # https://www.home-assistant.io/components/http/
 
-http:
+# http:
 
   # specify port for web-access to HA  (change in Secrets if restore/changing to test-sytstem)
-  server_port: !secret HA_server_port
+  # server_port: !secret HA_server_port
 
   #  ip_ban_enabled: true
 
   #satt inn for ngnix
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 192.168.2.0/24   # Add the IP address of the proxy server (or wrap in all internal IP's)
-    - 172.18.0.0/24    # unRaid "thomasnet" :)
+  # use_x_forwarded_for: true
+  # trusted_proxies:
+  #   - 192.168.2.0/24   # Add the IP address of the proxy server (or wrap in all internal IP's)
+  #   - 172.18.0.0/24    # unRaid "thomasnet" :)
    
   #  login_attempts_threshold: 10
 
   # fixe custom components i GoogleCast (swipe card på nest hub)
   # https://www.facebook.com/photo.php?fbid=10158231040271651&set=p.10158231040271651&type=3
-  cors_allowed_origins:
+  # cors_allowed_origins:
     #- https://google.com
     #- https://www.home-assistant.io
-    - !secret HA_external_url
+    # - !secret HA_external_url

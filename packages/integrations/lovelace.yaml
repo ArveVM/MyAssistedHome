@@ -8,7 +8,7 @@
 # enable the continous usage of the UI dashboards with "secret storage", 
 # and enable the usage of yaml-dashboard :)
 lovelace:
-  mode: storage
+  resource_mode: storage
 
 
   # then add yaml dashboards

@@ -1,40 +1,73 @@
+# ArveVM; Solution Woodburner - compares the temperature by the woodburner with the room, to tell if it is running
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Woodburner
+
+homeassistant:
+  customize:
+    package.node_anchors:
+      # ArveVM; INPUT - change to your own entities:
+      woodburner_thp: &woodburner_thp sensor.livingroom_woodburner_thp_temperature   # temperature close to the woodburner
+      room_thp: &room_thp sensor.livingroom_vindstyrka_temperature                   # temperature in the rest of the room
+      woodburner_power_w: &woodburner_power_w 3000   # assumed heat output (W) when running
+
 sensor:
   - platform: derivative
-    source: sensor.woodburner_thp_temperature
-    name: Woodburner Temperature change per hour
+    source: *woodburner_thp
+    name: Woodburner Temperature change per hour 30min
     round: 1
     unit_time: h # the resulting "unit_of_measurement" will be °C/h if the sensor.temperate has set °C as its unit
     time_window: "00:30:00" # we look at the change over the last half hour
 
   - platform: derivative
-    source: sensor.woodburner_thp_temperature
-    name: Woodburner Temperature change per hour
+    source: *woodburner_thp
+    name: Woodburner Temperature change per hour 10min
     round: 1
     unit_time: h # the resulting "unit_of_measurement" will be °C/h if the sensor.temperate has set °C as its unit
-    time_window: "00:10:00" # we look at the change over the last half hour
+    time_window: "00:10:00" # we look at the change over the last 10 minutes
 
   - platform: derivative
     source: sensor.woodburner_tempdiff
     name: Woodburner TempDiff change per hour
     round: 1
     unit_time: h # the resulting "unit_of_measurement" will be °C/h if the sensor.temperate has set °C as its unit
-    time_window: "00:10:00" # we look at the change over the last half hour
+    time_window: "00:10:00" # we look at the change over the last 10 minutes
+
+  # ArveVM; kWh from the assumed power, can be used in the energy dashboard
+  - platform: integration
+    source: sensor.woodburner_power
+    name: Woodburner energy
+    unique_id: woodburner_energy
+    unit_prefix: k
+    unit_time: h
+    round: 2
+    method: left
+    max_sub_interval: "00:05:00" # the power is constant while running, so calculate every 5 minutes anyway
 
 template:
-  #  
-  - sensor:
+  # ArveVM; anchors can't be used inside {{ }}, so they are passed in as variables
+  - variables:
+      woodburner_thp: *woodburner_thp
+      room_thp: *room_thp
+      woodburner_power_w: *woodburner_power_w
+    sensor:
       - name: Woodburner TempDiff
         unique_id: woodburner_tempdiff
-        state: >
-          {{ states('sensor.woodburner_thp_temperature') | float(default=18)
-          - states('sensor.livingroom_netatmo_temperature') | float(default=0)
-          }}
+        # ArveVM; unavailable when one of the temperatures is missing, instead of calculating with a made-up value
+        availability: "{{ has_value(woodburner_thp) and has_value(room_thp) }}"
+        state: "{{ (states(woodburner_thp) | float - states(room_thp) | float) | round(1) }}"
         state_class: measurement
         unit_of_measurement: °C
         device_class: temperature
+
+      - name: Woodburner power
+        unique_id: woodburner_power
+        # ArveVM; assumed, not measured: fixed heat output when running, otherwise 0
+        availability: "{{ has_value('sensor.woodburner_tempdiff') }}"
+        state: "{{ woodburner_power_w if is_state('binary_sensor.woodburner_running', 'on') else 0 }}"
+        state_class: measurement
+        unit_of_measurement: W
+        device_class: power
   - binary_sensor:
       - name: Woodburner running
         unique_id: woodburner_running
         state: >
-          {{ states('sensor.woodburner_tempdiff') | float(default=0) > 1.8}}      
-
+          {{ states('sensor.woodburner_tempdiff') | float(default=0) > 1.8 }}

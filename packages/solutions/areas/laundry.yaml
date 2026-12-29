@@ -76,12 +76,13 @@ sensor:
     duration:
       hours: 24
 
-  - platform: powercalc
-    create_group: laundry lights all
-    entities:
-      - entity_id: light.laundry_lights_puck        # AVM: 2x Biltema 46-1025 a 22W 
-        fixed:
-          power: 44
+powercalc:
+  sensors:
+    - create_group: laundry lights all
+      entities:
+        - entity_id: light.laundry_lights_puck        # AVM: 2x Biltema 46-1025 a 22W 
+          fixed:
+            power: 44
 
 
 template:
