@@ -84,8 +84,8 @@ script:
 
 automation:
   - id: hod
-    alias: "HoD"
-    description: "Speak timed HoD:/msg: calendar entries at their start time. All-day entries are ignored"
+    alias: "_HoD"
+    description: "[hod.yaml] Speak timed HoD:/msg: calendar entries at their start time. All-day entries are ignored"
     mode: queued
     max: 10
     triggers:

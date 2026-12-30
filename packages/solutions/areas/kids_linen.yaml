@@ -50,7 +50,7 @@ alert:
     can_acknowledge: true
     skip_first: false
     notifiers:
-      - mobile_app_dad_mobile
+      - mobile_phones_dad
 
 
 automation:

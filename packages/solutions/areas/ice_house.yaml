@@ -13,8 +13,8 @@ homeassistant:
 
 automation:
   - id: '1667304278679'   # AVM; same id as the old UI automation, keeps automation.icehouse_switch_ikea4
-    alias: IceHouse switch Ikea4
-    description: IKEA remote in the ice house - right arrow toggles heater, left arrow toggles grill light
+    alias: "_IceHouse switch Ikea4"
+    description: "[ice_house.yaml] IKEA remote in the ice house - right arrow toggles heater, left arrow toggles grill light"
     mode: single
     triggers:
       - id: press   # AVM; event-entity, every state change is a press - filtered on event_type below

@@ -2,7 +2,8 @@
 # https://www.home-assistant.io/integrations/openuv/
 
 automation:
-  - alias: OpenUV - reload uv-entities
+  - alias: "_OpenUV - reload uv-entities"
+    description: "[openuv.yaml] Update the UV index every 30 minutes while the sun is high enough"
     id: 4668fb62-c1d9-42e0-b7c5-97682407b2d5sdf
     trigger:
       platform: time_pattern
@@ -18,7 +19,8 @@ automation:
       target:
         entity_id: sensor.current_uv_index
 
-  - alias: OpenUV - update protection window
+  - alias: "_OpenUV - update protection window"
+    description: "[openuv.yaml] Update the protection window once a day"
     id: bb89b57e-8d6a-43ae-9436-903a2f5cee78
     trigger:
       # - platform: time

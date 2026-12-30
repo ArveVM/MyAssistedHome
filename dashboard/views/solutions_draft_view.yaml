@@ -33,11 +33,12 @@ sections:
     cards:
       - !include ../sol_cards/hod_card.yaml
 
-  # Bokashi (private draft cards, not on GitHub)
+  # Bokashi timer
   - type: grid
     cards:
-      - type: heading
-        heading: Bokashi
-        icon: mdi:leaf
-      - !include ../_cards_draft/bokashi_timer_card.yaml
-      - !include ../_cards_draft/bokashi_settings_card.yaml
+      - !include ../sol_cards/bokashi_timer_card.yaml
+
+  # Find my device
+  - type: grid
+    cards:
+      - !include ../sol_cards/find_my_device_card.yaml

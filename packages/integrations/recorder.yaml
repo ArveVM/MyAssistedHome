@@ -41,7 +41,8 @@ recorder:
 
 automation:
   - id: 3cfabc7f-de0f-42cc-8470-16b39c5aed71
-    alias: Recorder purge noizy entities
+    alias: "_Recorder purge noizy entities"
+    description: "[recorder.yaml] Purge history older than 2 days for noisy entities, every night"
     trigger:
       - platform: time
         at: "02:07:00"

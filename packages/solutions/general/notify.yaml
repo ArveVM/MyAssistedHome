@@ -8,7 +8,7 @@ homeassistant:
       tts_engine: &tts_engine tts.google_translate_no_no      # tts-entity (Settings -> Entities, filter 'tts.')
       announce_label: &announce_label announce                # label on speakers that may talk
       phones_parents: &phones_parents                         # notify-services, without 'notify.'
-        - mobile_app_dad_mobile
+        - mobile_phones_dad
         - mobile_app_mom_mobile
       phones_kids: &phones_kids []                            # todo - add kids phones
 

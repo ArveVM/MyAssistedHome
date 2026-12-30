@@ -3,9 +3,9 @@
 # K8 is added ot z2m and adopted in HA with sensor.kitchen_switch3_action that informs on actions
 
 automation:
-  - alias: Kitchen Switch3
+  - alias: "_Kitchen Switch3"
     id: ac8c5fab-90ff-4b47-8fe7-c8344328636a
-    description: Control Namron K8 for kitchen linghts
+    description: "[kitchen_switch3.yaml] Control Namron K8 for kitchen linghts"
     mode: restart       # fra John Inge Bjørndahl,, NESSESARY SO THAT RELEASE-TRIGGER IS BREAKING THE LOOP OF INCREASING BRIGHTNESS     
     trigger:
       # create triggerID's for each button for push/hold, and have corresponding actions in chooose-section

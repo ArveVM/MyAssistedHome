@@ -1,0 +1,272 @@
+# ArveVM; Solution Bokashi Timer - track fermentation degree-hours using Q10-adjusted temperature
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Bokashi-Timer
+# Idea: Temperature-adjusted aging profile, using a Q10 approximation
+
+homeassistant:
+  customize:
+    package.node_anchors:
+      # ArveVM; INPUT - change to your own temperature sensor:
+      #   This is the only place to change it: it feeds sensor.bokashi_temperature, which the rest of the solution uses
+      # Use a sensor reporting °C so the Q10 calculation matches the reference input.
+      bokashi_temperature_sensor: &bokashi_temperature_sensor sensor.tuya_thp_01_temperature
+
+input_number:
+  bokashi_reference_days:
+    name: "Bokashi reference days"
+    icon: mdi:calendar-clock
+    unit_of_measurement: d
+    min: 7
+    max: 30
+    step: 1
+    mode: box
+  bokashi_reference_temp_c:
+    name: "Reference temperature"
+    icon: mdi:thermometer
+    unit_of_measurement: "°C"
+    min: 15
+    max: 30
+    step: 1
+    mode: box
+  bokashi_reference_q10_factor:
+    name: "Bokashi reference Q10-factor"
+    icon: mdi:chart-bell-curve-cumulative
+    min: 1
+    max: 4
+    step: 0.1
+    mode: box
+  bokashi_batch_1_degree_hours:
+    name: "Bokashi batch 1 degree-hour accumulator"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C·h"
+    min: 0
+    max: 100000
+    step: 0.1
+    mode: box
+  bokashi_batch_2_degree_hours:
+    name: "Bokashi batch 2 degree-hour accumulator"
+    icon: mdi:chart-bell-curve-cumulative
+    unit_of_measurement: "°C·h"
+    min: 0
+    max: 100000
+    step: 0.1
+    mode: box
+    
+script:
+  bokashi_batch_1_start:
+    alias: "Start Bokashi batch 1"
+    description: "Start batch 1 if its accumulator is zero"
+    icon: mdi:play-circle
+    mode: single
+    sequence:
+      - condition: template
+        value_template: "{{ states('input_number.bokashi_batch_1_degree_hours') | float(0) == 0 }}"
+      - condition: template
+        value_template: "{{ is_number(states('sensor.bokashi_q10_adjusted_temperature')) }}"
+      - variables:
+          initial_degree_hours: "{{ [states('sensor.bokashi_q10_adjusted_temperature') | float(0), 1] | max }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.bokashi_batch_1_degree_hours
+        data:
+          value: "{{ initial_degree_hours }}"
+
+  bokashi_batch_1_stop:
+    alias: "Stop Bokashi batch 1"
+    description: "Stop batch 1 by clearing its accumulator"
+    icon: mdi:stop-circle
+    mode: single
+    sequence:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.bokashi_batch_1_degree_hours
+        data:
+          value: 0
+
+  bokashi_batch_2_start:
+    alias: "Start Bokashi batch 2"
+    description: "Start batch 2 if its accumulator is zero"
+    icon: mdi:play-circle
+    mode: single
+    sequence:
+      - condition: template
+        value_template: "{{ states('input_number.bokashi_batch_2_degree_hours') | float(0) == 0 }}"
+      - condition: template
+        value_template: "{{ is_number(states('sensor.bokashi_q10_adjusted_temperature')) }}"
+      - variables:
+          initial_degree_hours: "{{ [states('sensor.bokashi_q10_adjusted_temperature') | float(0), 1] | max }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.bokashi_batch_2_degree_hours
+        data:
+          value: "{{ initial_degree_hours }}"
+
+  bokashi_batch_2_stop:
+    alias: "Stop Bokashi batch 2"
+    description: "Stop batch 2 by clearing its accumulator"
+    icon: mdi:stop-circle
+    mode: single
+    sequence:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.bokashi_batch_2_degree_hours
+        data:
+          value: 0
+
+  # ArveVM; one script for start and stop. Only batch 3 so far, batch 1 and 2 still have their own scripts
+  #   Batch 3 is started/stopped from the button on the card (dashboard/sol_cards/bokashi_timer_card.yaml, tab Batches)
+  #   The button calls this script with batch: 3 and command: start or stop
+  bokashi_batch_control:
+    alias: "Bokashi batch control"
+    description: "Start or stop a batch. Start does nothing if the batch is already running"
+    icon: mdi:leaf
+    mode: queued
+    fields:
+      batch:
+        description: "Batch number"
+        required: true
+        default: 3
+        selector:
+          number:
+            min: 3
+            max: 3
+            mode: box
+      command:
+        description: "start or stop"
+        required: true
+        selector:
+          select:
+            options:
+              - start
+              - stop
+    variables:
+      running: "{{ states('sensor.bokashi_batch_' ~ (batch | int) ~ '_degree_hours') | float(0) > 0 }}"
+      adjusted: "{{ states('sensor.bokashi_q10_adjusted_temperature') }}"
+    sequence:
+      - choose:
+          - conditions: "{{ command == 'start' and not running and is_number(adjusted) }}"
+            sequence:
+              - event: bokashi_batch_set
+                event_data:
+                  batch: "{{ batch | int }}"
+                  value: "{{ [adjusted | float(0), 1] | max }}"
+          - conditions: "{{ command == 'stop' }}"
+            sequence:
+              - event: bokashi_batch_set
+                event_data:
+                  batch: "{{ batch | int }}"
+                  value: 0
+
+automation:
+  - id: bokashi_timer_hourly_progress
+    alias: "_Bokashi hourly temperature progress"
+    description: "[bokashi_timer.yaml] Accumulate each batch independently while its degree-hour value is nonzero"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "0"
+    conditions:
+      - condition: template
+        value_template: >-
+          {% set batch_1 = states('input_number.bokashi_batch_1_degree_hours') | float(0) %}
+          {% set batch_2 = states('input_number.bokashi_batch_2_degree_hours') | float(0) %}
+          {{ (batch_1 > 0 or batch_2 > 0) and is_number(states('sensor.bokashi_temperature')) }}
+    actions:
+      - variables:
+          adjusted_temperature: "{{ states('sensor.bokashi_q10_adjusted_temperature') | float(0) }}"
+      - if:
+          - condition: template
+            value_template: "{{ states('input_number.bokashi_batch_1_degree_hours') | float(0) > 0 }}"
+        then:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bokashi_batch_1_degree_hours
+            data:
+              value: "{{ (states('input_number.bokashi_batch_1_degree_hours') | float(0) + adjusted_temperature) | round(2) }}"
+      - if:
+          - condition: template
+            value_template: "{{ states('input_number.bokashi_batch_2_degree_hours') | float(0) > 0 }}"
+        then:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.bokashi_batch_2_degree_hours
+            data:
+              value: "{{ (states('input_number.bokashi_batch_2_degree_hours') | float(0) + adjusted_temperature) | round(2) }}"
+
+template:
+  # ArveVM; the solution's own temperature sensor, fed by the INPUT at the top. Has long-term statistics
+  - variables:
+      source_sensor: *bokashi_temperature_sensor
+    sensor:
+      - name: "Bokashi temperature"
+        unique_id: bokashi_temperature
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: "{{ is_number(states(source_sensor)) }}"
+        state: "{{ states(source_sensor) | float(0) }}"
+
+  - sensor:
+      - name: "Bokashi Q10-adjusted temperature"
+        unique_id: bokashi_q10_adjusted_temperature
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: "{{ is_number(states('sensor.bokashi_temperature')) }}"
+        state: >-
+          {% set reference = states('input_number.bokashi_reference_temp_c') | float(20) %}
+          {% set current_temperature = states('sensor.bokashi_temperature') | float(reference) %}
+          {% set q10_factor = states('input_number.bokashi_reference_q10_factor') | float(2) %}
+          {% if current_temperature < 15 %}0
+          {% else %}{{ (reference * q10_factor ** ((current_temperature - reference) / 10)) | round(2) }}{% endif %}
+        attributes:
+          current_temperature: "{{ states('sensor.bokashi_temperature') | float(0) }}"
+          q10_factor: "{{ states('input_number.bokashi_reference_q10_factor') | float(2) }}"
+      # ArveVM; mirrors of the input_number accumulators - input_number has no state_class, so no long-term statistics
+      - name: "Bokashi batch 1 degree-hours"
+        unique_id: bokashi_batch_1_degree_hours
+        icon: mdi:chart-bell-curve-cumulative
+        unit_of_measurement: "°C·h"
+        state_class: measurement
+        state: "{{ states('input_number.bokashi_batch_1_degree_hours') | float(0) }}"
+      - name: "Bokashi batch 2 degree-hours"
+        unique_id: bokashi_batch_2_degree_hours
+        icon: mdi:chart-bell-curve-cumulative
+        unit_of_measurement: "°C·h"
+        state_class: measurement
+        state: "{{ states('input_number.bokashi_batch_2_degree_hours') | float(0) }}"
+      - name: "Bokashi reference temperature"
+        unique_id: bokashi_reference_temperature
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: "{{ has_value('input_number.bokashi_reference_temp_c') }}"
+        state: "{{ states('input_number.bokashi_reference_temp_c') | float(0) }}"
+      - name: "Bokashi target degree-hours"
+        unique_id: bokashi_target_degree_hours
+        icon: mdi:bullseye-arrow
+        unit_of_measurement: "°C·h"
+        state_class: measurement
+        state: >-
+          {{ (states('input_number.bokashi_reference_temp_c') | float(20) *
+              states('input_number.bokashi_reference_days') | float(14) * 24) | round(1) }}
+
+  # ArveVM; batch 3 counts by itself: no input_number and no automation. Above 0 = running
+  #   To correct the number: Developer tools > Events, send bokashi_batch_set with batch: 3 and value: <number>
+  - triggers:
+      - trigger: time_pattern
+        minutes: "0"
+      - trigger: event
+        event_type: bokashi_batch_set
+        event_data:
+          batch: 3
+    sensor:
+      - name: "Bokashi batch 3 degree-hours"
+        unique_id: bokashi_batch_3_degree_hours
+        icon: mdi:chart-bell-curve-cumulative
+        unit_of_measurement: "°C·h"
+        state_class: measurement
+        state: >-
+          {% set old = this.state | float(0) %}
+          {% if trigger.platform == 'event' %}{{ trigger.event.data.value | float(old) }}
+          {% elif old > 0 %}{{ (old + states('sensor.bokashi_q10_adjusted_temperature') | float(0)) | round(2) }}
+          {% else %}0{% endif %}

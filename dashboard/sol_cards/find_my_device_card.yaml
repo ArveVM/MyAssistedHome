@@ -1,0 +1,26 @@
+# ArveVM; Find my device - choose a phone or tablet, then press the button to make it ring
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Find-My-Device
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Find my device
+    icon: mdi:cellphone-link
+
+  - type: tile
+    entity: select.find_my_device
+    name: Device
+    features:
+      - type: select-options
+
+  - type: tile
+    entity: script.find_my_device
+    name: Find my device
+    icon: mdi:bell-ring
+    color: red
+    tap_action:
+      action: perform-action
+      perform_action: script.find_my_device
+    icon_tap_action:
+      action: perform-action
+      perform_action: script.find_my_device

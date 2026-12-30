@@ -47,5 +47,5 @@ alert:
     # can_acknowledge: false
     skip_first: false
     notifiers:
-      - mobile_app_dad_mobile
+      - mobile_phones_dad
       - mobile_app_mom_mobile

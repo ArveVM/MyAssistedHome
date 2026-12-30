@@ -83,8 +83,8 @@ script:
 
 automation:
   - id: coffeemaker
-    alias: "Coffeemaker"
-    description: "Buttons start brew, plug ON/OFF follows timers, say when ready, turn off after runtime"
+    alias: "_Coffeemaker"
+    description: "[coffemaker.yaml] Buttons start brew, plug ON/OFF follows timers, say when ready, turn off after runtime"
     mode: queued
     triggers:
       # ArveVM; un-comment with the button-anchors above

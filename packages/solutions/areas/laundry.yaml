@@ -33,7 +33,7 @@ sensor:
     entity_id: light.laundry_lights_puck
     state: "on"
     type: time
-    start: "{{ now().replace(day=now().day-1,hour=23, minute=59, second=50) }}"
+    start: "{{ today_at() - timedelta(seconds=10) }}"   # AVM; yesterday 23:59:50
     end: "{{ now() }}"
 
   - platform: history_stats
@@ -71,7 +71,7 @@ sensor:
     entity_id: light.laundry_lights_puck
     state: "on"
     type: time
-    start: "{{ now().replace(day=now().day-1,hour=23, minute=59, second=50) }}"
+    start: "{{ today_at() - timedelta(seconds=10) }}"   # AVM; yesterday 23:59:50
     #end: "{{ now() }}"
     duration:
       hours: 24

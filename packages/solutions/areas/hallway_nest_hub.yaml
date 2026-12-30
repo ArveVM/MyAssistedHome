@@ -35,8 +35,8 @@ script:
 
 
 automation:
-  - alias: "Hallway nest hub catt"
-    description: "Hallway nest hub - cast with CATT"
+  - alias: "_Hallway nest hub catt"
+    description: "[hallway_nest_hub.yaml] Hallway nest hub - cast with CATT"
     id: 2a778068-6620-4ae7-8a29-ed7097509333-s
     mode: single
     trigger:

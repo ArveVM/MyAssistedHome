@@ -1,0 +1,59 @@
+# ArveVM; Solution Find my device - pick a phone or tablet in a list and make it ring, also in silent mode
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Find-My-Device
+# Idea: https://www.facebook.com/groups/HomeAssistant/permalink/3190077861263562
+
+# The list fills itself: every phone/tablet with the Home Assistant app and notifications turned on
+# AVM; no state here = HA remembers the choice itself
+template:
+  - select:
+      - name: "Find my device"
+        unique_id: find_my_device
+        icon: mdi:cellphone-link
+        options: >
+          {% set ns = namespace(names=[]) %}
+          {% for e in states.notify | map(attribute='entity_id') | select('in', integration_entities('mobile_app')) %}
+            {% set d = device_id(e) %}
+            {% set ns.names = ns.names + [device_attr(d, 'name_by_user') or device_attr(d, 'name')] %}
+          {% endfor %}
+          {{ ns.names | unique | sort }}
+
+
+# The one "verb" of this solution - call it from anything: dashboard, buttons, voice, NFC, other automations
+script:
+  find_my_device:
+    alias: "Find my device"
+    description: "Ring one phone or tablet. No device given = the one chosen in the list"
+    icon: mdi:cellphone-link
+    mode: parallel
+    fields:
+      device:
+        description: "Device name, as shown in the list (optional)"
+        selector:
+          text:
+    variables:
+      wanted: "{{ device | default(states('select.find_my_device'), true) }}"
+      notify_action: >
+        {% set ns = namespace(action='') %}
+        {% for e in integration_entities('mobile_app') | select('match', '^notify\.') %}
+          {% set d = device_id(e) %}
+          {% if (device_attr(d, 'name_by_user') or device_attr(d, 'name')) == wanted %}
+            {% set ns.action = 'mobile_app_' ~ (device_attr(d, 'name') | slugify) %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.action }}
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ notify_action == '' }}"
+        then:
+          - stop: "Find my device: no device chosen, or the name is unknown"
+            error: true
+      # AVM; direct notify, since script.notify_phones only sends to groups
+      - action: "notify.{{ notify_action }}"
+        data:
+          title: "Find my device"
+          message: "Here I am!"
+          data:
+            ttl: 0
+            priority: high
+            channel: alarm_stream     # rings as an alarm, also in silent mode (Android)

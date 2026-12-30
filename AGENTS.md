@@ -41,6 +41,7 @@ Solutions are being restructured **one at a time** (a 10+ month job). Work only 
 - **Node-anchors are the solution's inputs.** They're declared under `homeassistant: customize: package.node_anchors:` (a dummy entity) after a `# ArveVM; INPUT - change to your own entities:` line, and reused with `*anchor` later in the same file. Anchors hold entity ids, lists of entities (speakers, buttons, phones) and per-file constants. Anchors only work within one file. If you comment out an anchor, also comment out every `*alias` that uses it, or the YAML won't load.
 - The old `solution: "<name>"` customize attribute (`&solution_attribute`) is **dropped** for restructured solutions. Older files still have it, so leave it there unless asked. A replacement (Spook labels) is undecided.
 - **Naming:** `<solution>_<what>`, e.g. `timer.coffeemaker_ready` paired with `input_number.coffeemaker_ready_min`. Put the unit in setting names (`_min`). Template entities use the modern `template:` format with `unique_id`.
+- **Automation names:** the `alias` of every YAML automation starts with `_`, and its `description` starts with the file name, e.g. `[backup.yaml]`. Automations without `_` are made in the GUI.
 - User-tunable parameters are `input_number`/`input_*` helpers shown on the solution's dashboard card, not hard-coded values.
 - **One main script per solution** (e.g. `script.coffeemaker_start`). Buttons, dashboards, voice, NFC tags and other automations call it, so a new input never needs changes in the solution. A device's own automation (e.g. `kitchen_switch3.yaml` for the Namron K8) calls that script instead of being listed in the solution.
   - **Ask first:** for a new solution, ask whether the action can be started from more than one source (button, dashboard, voice, NFC, other solutions). If yes, put it in the main script. If it only ever runs from its own trigger (e.g. one message at a set time), put the actions directly in the automation and skip the script.
@@ -65,6 +66,9 @@ Solutions are being restructured **one at a time** (a 10+ month job). Work only 
 - `area_cards/` and `backend_cards/` hold per-area cards and server/Unraid cards.
 - Card files reuse the same `package.node_anchors` header trick for local variables. Some use the `lovelace_gen` custom component for Jinja and variable injection into included cards.
 - **New views, dashboards and cards are always made in YAML** here, not in the GUI, so they stay structured and can be shared. Existing GUI dashboards can stay until they are cleaned up or moved.
+- **Logic belongs in the package.** A solution is its package, its card and its wiki page together.
+  - Add a comment only for deviations: logic kept in the card instead of the package, or actions that reach outside the solution (calling or changing something that belongs to another solution). Say what it does and where.
+  - No comment is needed when a card calls its own solution's scripts, or when a markdown card only shows existing information in a more suitable format.
 - `_cards_old/` is retired and git-ignored.
 
 ## Every solution has a wiki page

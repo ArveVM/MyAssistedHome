@@ -209,7 +209,8 @@ script:
           value: 3
 
 automation:
-  - alias: PwrCtrl Limit PowerHourSave Reset
+  - alias: "_PwrCtrl Limit PowerHourSave Reset"
+    description: "[pwrctrl_limit.yaml] Back to level 0 one minute past every hour"
     id: 18ecc2b5-96b4-4b5d-a4b5-73c5c09147ae
     trigger:
       - platform: time_pattern
@@ -219,7 +220,8 @@ automation:
     action:
       - service: script.pwrctrl_limit_level0
 
-  - alias: PwrCtrl Limit usage
+  - alias: "_PwrCtrl Limit usage"
+    description: "[pwrctrl_limit.yaml] Step up the limit level while hourly usage is above 95%"
     id: e6ff48a4-904d-4bb3-b590-f568231abad9
     trigger:
       - platform: numeric_state
