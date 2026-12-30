@@ -65,10 +65,9 @@ cards:
                 | **Ready** \* |{{ ns.done }}
 
                 \* Estimate, if the temperature stays as it is now.
-            - type: heading
-              heading: Bokashi fermentation profile history
-              heading_style: title
+            # ArveVM; title inside the graph card gives the > to the history page
             - type: history-graph
+              title: Bokashi fermentation profile history
               hours_to_show: 336
               entities:
                 - entity: sensor.bokashi_temperature
