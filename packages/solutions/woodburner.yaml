@@ -69,5 +69,6 @@ template:
   - binary_sensor:
       - name: Woodburner running
         unique_id: woodburner_running
+        device_class: running
         state: >
           {{ states('sensor.woodburner_tempdiff') | float(default=0) > 1.8 }}
