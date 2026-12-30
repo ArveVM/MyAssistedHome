@@ -1,0 +1,235 @@
+# ArveVM; Bokashi - tabs: summary, batches (graph + start/stop) and settings
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Bokashi-Timer
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Bokashi timer
+    icon: mdi:leaf
+    tap_action:
+      action: url
+      url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Bokashi-Timer
+
+  - type: custom:tabbed-card
+    options: {}
+    styles:
+      "--mdc-theme-primary": orange
+      "--mdc-tab-text-label-color-default": var(--primary-text-color)
+      "--mdc-typography-button-font-size": 10px
+    tabs:
+      # Left: summary
+      - attributes:
+          label: Summary
+          icon: mdi:leaf
+        card:
+          type: vertical-stack
+          cards:
+            - type: heading
+              heading: Current temperature
+              heading_style: title
+            - type: markdown
+              content: |
+                {% set q10_sensor = 'sensor.bokashi_q10_adjusted_temperature' %}
+                **Current temperature:** {% if has_value(q10_sensor) %}{{ state_attr(q10_sensor, 'current_temperature') | float(0) | round(1) }} °C{% else %}Unavailable{% endif %}  
+                **Q10-adjusted temperature:** {% if has_value(q10_sensor) %}{{ states(q10_sensor) }} °C{% else %}Unavailable{% endif %}  
+                **Q10 factor:** {{ state_attr(q10_sensor, 'q10_factor') or 'Unavailable' }}
+
+                The Q10 factor adjusts the rate for each 10°C difference from target; below 15°C, adjusted temperature is 0°C.
+
+                Hourly accumulated adjusted degree-hours, until the target of {{ states('sensor.bokashi_target_degree_hours') | float(0) | round(0) | int }} °C·h is reached (configured in Settings).
+            - type: heading
+              heading: Bokashi batch status
+              heading_style: title
+            - type: markdown
+              content: |
+                {% set rate = states('sensor.bokashi_q10_adjusted_temperature') | float(0) %}
+                {% set target = states('sensor.bokashi_target_degree_hours') | float(0) %}
+                | | <center>Batch 1</center> | <center>Batch 2</center> | <center>Batch 3</center> |
+                |:---|---:|---:|---:|
+                {%- set ns = namespace(status='', hours='', progress='', left='', done='') %}
+                {%- for n in [1, 2, 3] %}
+                {%- set batch = states('sensor.bokashi_batch_' ~ n ~ '_degree_hours') | float(0) %}
+                {%- set running = batch > 0 %}
+                {%- set reached = running and target > 0 and batch >= target %}
+                {%- set left = (target - batch) / rate if running and not reached and rate > 0 else none %}
+                {%- set ns.status = ns.status ~ ' ' ~ ('Target reached' if reached else 'Running' if running else 'Stopped') ~ ' |' %}
+                {%- set ns.hours = ns.hours ~ ' ' ~ (batch | round(1)) ~ ' |' %}
+                {%- set ns.progress = ns.progress ~ ' ' ~ (([batch / target * 100, 100] | min) | round(1) if target > 0 else 0) ~ ' % |' %}
+                {%- set ns.left = ns.left ~ ' ' ~ ('0' if reached else (left | round(1)) if left is not none else 'Paused, below 15 °C' if running else '-') ~ ' |' %}
+                {%- set ns.done = ns.done ~ ' ' ~ ('Now' if reached else (now() + timedelta(hours=left)).strftime('%d.%m.%Y') if left is not none else '-') ~ ' |' %}
+                {%- endfor %}
+                | **Status** |{{ ns.status }}
+                | **°C·h** of {{ target | round(0) | int }} |{{ ns.hours }}
+                | **Progress** |{{ ns.progress }}
+                | **Hours left** \* |{{ ns.left }}
+                | **Ready** \* |{{ ns.done }}
+
+                \* Estimate, if the temperature stays as it is now.
+            - type: heading
+              heading: Bokashi fermentation profile history
+              heading_style: title
+            - type: history-graph
+              hours_to_show: 336
+              entities:
+                - entity: sensor.bokashi_temperature
+                  name: Room temp
+                - entity: sensor.bokashi_q10_adjusted_temperature
+                  name: Q10-adjusted temp
+                - entity: sensor.bokashi_reference_temperature
+                  name: Ref
+
+      # Middle: degree-hour graph, start and stop
+      - attributes:
+          label: Batches
+          icon: mdi:chart-bell-curve-cumulative
+        card:
+          type: vertical-stack
+          cards:
+            - type: history-graph
+              title: Batch degree-hours
+              hours_to_show: 336
+              entities:
+                - entity: sensor.bokashi_batch_1_degree_hours
+                  name: Batch 1
+                - entity: sensor.bokashi_batch_2_degree_hours
+                  name: Batch 2
+                - entity: sensor.bokashi_batch_3_degree_hours
+                  name: Batch 3
+                - entity: sensor.bokashi_target_degree_hours
+                  name: Target
+            # ArveVM; one button per batch: Start when stopped, Stop when running
+            - type: grid
+              columns: 3
+              square: false
+              cards:
+                - type: conditional
+                  conditions:
+                    - condition: not
+                      conditions:
+                        - condition: numeric_state
+                          entity: sensor.bokashi_batch_1_degree_hours
+                          above: 0
+                  card:
+                    type: button
+                    name: Start batch 1
+                    icon: mdi:play-circle
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.bokashi_batch_1_start
+                - type: conditional
+                  conditions:
+                    - condition: numeric_state
+                      entity: sensor.bokashi_batch_1_degree_hours
+                      above: 0
+                  card:
+                    type: button
+                    name: Stop batch 1
+                    icon: mdi:stop-circle
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.bokashi_batch_1_stop
+                      confirmation:
+                        text: Stop batch 1 and reset its accumulated degree-hours to zero?
+                - type: conditional
+                  conditions:
+                    - condition: not
+                      conditions:
+                        - condition: numeric_state
+                          entity: sensor.bokashi_batch_2_degree_hours
+                          above: 0
+                  card:
+                    type: button
+                    name: Start batch 2
+                    icon: mdi:play-circle
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.bokashi_batch_2_start
+                - type: conditional
+                  conditions:
+                    - condition: numeric_state
+                      entity: sensor.bokashi_batch_2_degree_hours
+                      above: 0
+                  card:
+                    type: button
+                    name: Stop batch 2
+                    icon: mdi:stop-circle
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.bokashi_batch_2_stop
+                      confirmation:
+                        text: Stop batch 2 and reset its accumulated degree-hours to zero?
+                - type: conditional
+                  conditions:
+                    - condition: not
+                      conditions:
+                        - condition: numeric_state
+                          entity: sensor.bokashi_batch_3_degree_hours
+                          above: 0
+                  card:
+                    type: button
+                    name: Start batch 3
+                    icon: mdi:play-circle
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.bokashi_batch_control
+                      data:
+                        batch: 3
+                        command: start
+                - type: conditional
+                  conditions:
+                    - condition: numeric_state
+                      entity: sensor.bokashi_batch_3_degree_hours
+                      above: 0
+                  card:
+                    type: button
+                    name: Stop batch 3
+                    icon: mdi:stop-circle
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.bokashi_batch_control
+                      data:
+                        batch: 3
+                        command: stop
+                      confirmation:
+                        text: Stop batch 3 and reset its accumulated degree-hours to zero?
+
+      # Right: settings. A tab is not a section, so the grid needs columns and square
+      - attributes:
+          label: Settings
+          icon: mdi:cog
+        card:
+          type: vertical-stack
+          cards:
+            - type: heading
+              heading: How the settings work
+              heading_style: title
+            - type: markdown
+              content: |
+                - **Reference days** and **temperature:** how long the fermentation takes at that temperature, e.g. 14 days at 20 °C.
+                - **Q10 factor:** how much faster it goes when it is 10 °C warmer. 2 = twice as fast.
+                - **Target:** temperature × days × 24. The batch is ready when it gets there.
+
+                Changes apply at once to all batches, also a running one.
+
+                [More about the settings in the wiki](https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Bokashi-Timer#1-settings)
+            - type: heading
+              heading: Bokashi fermentation settings
+              heading_style: title
+            - type: grid
+              columns: 2
+              square: false
+              cards:
+                - type: tile
+                  entity: input_number.bokashi_reference_days
+                  features:
+                    - type: numeric-input
+                - type: tile
+                  entity: input_number.bokashi_reference_temp_c
+                  features:
+                    - type: numeric-input
+                - type: tile
+                  entity: input_number.bokashi_reference_q10_factor
+                  features:
+                    - type: numeric-input
+                - type: tile
+                  entity: sensor.bokashi_target_degree_hours
