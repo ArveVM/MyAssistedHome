@@ -8,8 +8,8 @@ homeassistant:
       humidity1: &humidity1 sensor.kitchen_thp_humidity
 
 # Build card-data 
-#   Include other card https://github.com/ArveVM/MyAssistedHome/wiki/2.2-HA-Presentation#advanced-yaml-dashboard-guide-card-include-
-#   Pass variables to card with entity-inject-principle:  https://github.com/ArveVM/MyAssistedHome/wiki/2.2-HA-Presentation#advanced-yaml-dashboard-guide-entity-inject
+#   Include other card https://github.com/ArveVM/MyAssistedHome/wiki/Dashboards-and-cards#advanced-yaml-dashboard-guide-card-include-
+#   Pass variables to card with entity-inject-principle:  https://github.com/ArveVM/MyAssistedHome/wiki/Dashboards-and-cards#advanced-yaml-dashboard-guide-entity-inject
 type: template
 icon: mdi:radiator
 icon_color: disabled

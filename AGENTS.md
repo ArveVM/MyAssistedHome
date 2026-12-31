@@ -103,13 +103,13 @@ Each solution must have its own page in the wiki repo, named `Solution-<Name>.md
   - A summary box (`> **What:** … **Status:** draft|testing|live · **Area:** · **Label:** … **HA config:** … **Cards:** … **Requirements:**`). List the files on the same line as **HA config** and **Cards** (cards and chips), separated by ` · `. Leave out **Cards** if there is no card. If the Dashboard chapter has pictures, write only `**Cards:** see [Dashboard](#dashboard)` in the box. **Area** is the solution's category. If someone deserves credit for the idea, add a `> **Credits:** …` line right below **What**, with a link. Leave it out if there is no one to credit; there is no separate Credits chapter.
   - Why (with a "Scope / not included" line).
   - Dashboard: the card, with pictures if there are any. A picture of a card or badge always has a link to its config beside it: a table with one row per card or badge, `| Preview | File | What it is |`, where the file name is the link. `Solution-Guest-wifi-code-presentation.md` is the example.
-  - "How can you adopt this solution?": a link to the shared "How to copy/install one of my solutions" guide in `2.1-HA-base-configuration.md`, plus the anchor names and settings. Don't repeat the generic install or anchor instructions on each page.
+  - "How can you adopt this solution?": a link to the shared "How to copy/install one of my solutions" guide in `Base-configuration.md`, plus the anchor names and settings. Don't repeat the generic install or anchor instructions on each page.
   - How it works (a small Mermaid flowchart plus short bullets).
   - Troubleshooting (solution-specific only).
   - "Revert / options from custom", only if the solution uses custom parts (not standard Home Assistant): how to do without each of them.
   - Roadmap / History (Planned, ToDo notes, dated History).
 
-  Add the page as a `[[Solution-<Name>]]` link, with its status in brackets, in the right section of `3-Solutions.md`.
+  Add the page as a `[[Solution-<Name>]]` link, with its status in brackets, in the right section of `Solutions.md`.
 - **Link both ways:** the package's header comment links to the wiki page URL, and the page's table links to the package and card files under `https://github.com/ArveVM/MyAssistedHome/blob/master/...`.
 - **Changed solution:** update the page too (How it works, the table, and a dated line in Solution history).
 - **Missing page:** if a solution has no page yet, or its header still has a placeholder link like `https://github.com/ArveVM/    blablabla`, point that out and offer to create the page.
