@@ -296,7 +296,7 @@ sections:
               action: url
               url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Admin-tools
       - type: heading
-        heading: 🥉 Notify
+        heading: 🏠 Notify
         heading_style: subtitle
         badges:
           - type: button
@@ -311,4 +311,4 @@ sections:
     cards:
       - type: markdown
         content: |
-          🥉 🥈 🥇 show [how complete a solution is](https://github.com/ArveVM/MyAssistedHome/wiki/Solution-quality-scale)
+          🥉 🥈 🥇 show [how complete a solution is](https://github.com/ArveVM/MyAssistedHome/wiki/Solution-quality-scale). 🏠 is a building block for other solutions
