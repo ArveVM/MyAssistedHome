@@ -4,9 +4,9 @@ title: "Solutions"
 path: "solutions"
 # ArveVM; test of badges instead of Mushroom chips
 badges:
-  - !include ../sol_cards/weather_view_badge.yaml
+  - !include ../3_cards/outside/weather_view_badge.yaml
   - !include ../3_cards/herd/hod_view_badge.yaml
-  - !include ../sol_cards/openuv_view_badge.yaml
+  - !include ../3_cards/outside/environment_openuv_view_badge.yaml
   - !include ../3_cards/inside/rooms/coffeemaker_view_badge.yaml
   - !include ../3_cards/inside/everywhere/guest_wifi_view_badge.yaml
   - !include ../3_cards/inside/everywhere/dashboard_overview_view_badge.yaml
@@ -248,7 +248,7 @@ sections:
                   content:
                     type: vertical-stack
                     cards:
-                      - !include ../sol_cards/weather_card.yaml
+                      - !include ../3_cards/outside/weather_card.yaml
           - type: button
             text: UV
             icon: mdi:sunglasses
@@ -260,7 +260,7 @@ sections:
                   content:
                     type: vertical-stack
                     cards:
-                      - !include ../sol_cards/openuv_card.yaml
+                      - !include ../3_cards/outside/environment_openuv_card.yaml
           - type: button
             text: Wiki
             icon: mdi:book-open-variant

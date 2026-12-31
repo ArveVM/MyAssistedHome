@@ -4,7 +4,7 @@ path: "Home_mobile"
 
 # ArveVM; test of view badges instead of the Mushroom chips
 badges:
-  - !include ../sol_cards/weather_view_badge.yaml
+  - !include ../3_cards/outside/weather_view_badge.yaml
   - !include ../sol_cards/camera_view_badge.yaml
   - !include ../3_cards/inside/everywhere/guest_wifi_view_badge.yaml
   - !include ../3_cards/inside/everywhere/dashboard_overview_view_badge.yaml

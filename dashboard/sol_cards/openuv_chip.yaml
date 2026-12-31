@@ -13,5 +13,5 @@ tap_action:
       content:
         type: vertical-stack
         cards:
-          - !include openuv_card.yaml
+          - !include ../3_cards/outside/environment_openuv_card.yaml
 

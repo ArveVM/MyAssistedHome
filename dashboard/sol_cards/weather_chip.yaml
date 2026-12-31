@@ -13,4 +13,4 @@ tap_action:
       content:
         type: vertical-stack
         cards:
-          - !include weather_card.yaml
+          - !include ../3_cards/outside/weather_card.yaml

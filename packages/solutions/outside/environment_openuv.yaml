@@ -1,0 +1,33 @@
+# ArveVM; Solution Environment - updates the UV sensors from OpenUV, with few calls to the service
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Environment
+# OpenUV: https://www.home-assistant.io/integrations/openuv/
+
+automation:
+  - id: 4668fb62-c1d9-42e0-b7c5-97682407b2d5sdf
+    alias: "_OpenUV - reload uv-entities"
+    description: "[environment_openuv.yaml] Update the UV index every 30 minutes while the sun is high enough"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/30"
+    conditions:
+      - condition: numeric_state
+        entity_id: sun.sun
+        attribute: elevation
+        above: 13
+    actions:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.current_uv_index
+
+  - id: bb89b57e-8d6a-43ae-9436-903a2f5cee78
+    alias: "_OpenUV - update protection window"
+    description: "[environment_openuv.yaml] Update the protection window once a day"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "12:00:00"
+    actions:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: binary_sensor.protection_window

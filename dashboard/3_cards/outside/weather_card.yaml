@@ -1,0 +1,144 @@
+# ArveVM; Environment - tabs: forecast, sun and moon, and tide
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Environment
+
+homeassistant:
+  customize:
+    package.node_anchors:
+      # ArveVM; INPUT - change to your own entities:
+      weather: &weather weather.mylocation
+      tide_direction: &tide_direction sensor.mylocation_tide_ebb_flow
+      tide_level: &tide_level sensor.mylocation_tide_main
+      tide_time_to_high: &tide_time_to_high sensor.mylocation_tide_time_to_next_high
+      tide_time_to_low: &tide_time_to_low sensor.mylocation_tide_time_to_next_low
+      tide_prediction: &tide_prediction sensor.mylocation_tide_prediction
+      tide_forecast: &tide_forecast sensor.mylocation_tide_forecast
+      tide_observation: &tide_observation sensor.mylocation_tide_observation
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Environment - weather
+    icon: mdi:weather-partly-cloudy
+    tap_action:
+      action: url
+      url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Environment
+
+  - type: custom:tabbed-card
+    options: {}
+    styles:
+      "--mdc-theme-primary": orange
+      "--mdc-tab-text-label-color-default": white
+      "--mdc-typography-button-font-size": 10px
+    tabs:
+      - attributes:
+          label: Forecast
+          icon: mdi:weather-sunny-alert
+        card:
+          type: vertical-stack
+          cards:
+            - type: vertical-stack
+              cards:
+                - type: custom:clock-weather-card
+                  entity: *weather
+                  sun_entity: sun.sun
+                - type: weather-forecast
+                  entity: *weather
+                  secondary_info_attribute: wind_speed
+                  forecast_type: daily
+                  name: MyLocation
+                  show_current: true
+                  show_forecast: true
+                - type: weather-forecast
+                  entity: *weather
+                  forecast_type: hourly
+                  secondary_info_attribute: wind_bearing
+                  show_current: false
+                  show_forecast: true
+                # ArveVM; a button, not an iframe: browser_mod turns off back/swipe for popups with an iframe inside
+                - type: button
+                  name: Open yr.no
+                  icon: mdi:open-in-new
+                  icon_height: 24px
+                  tap_action:
+                    action: url
+                    url_path: !secret yr_weather_link
+    
+      - attributes:
+          label: Sun and moon
+          icon: mdi:sun-angle
+        card:
+          type: vertical-stack
+          cards:
+            - type: custom:horizon-card
+              use12hourClock: false
+            - type: entity
+              entity: sun.sun
+              content_info: none
+            - type: entity
+              entity: sensor.moon_phase
+    
+      - attributes:
+          label: Tide
+          icon: mdi:waves
+        card:
+          type: vertical-stack
+          cards:
+            - type: grid
+              columns: 2
+              square: false
+              cards:
+                - type: tile
+                  entity: *tide_direction
+                  name: Tide
+                - type: tile
+                  entity: *tide_level
+                  name: Level now
+                - type: tile
+                  entity: *tide_time_to_high
+                  name: High tide in
+                  icon: mdi:arrow-collapse-up
+                - type: tile
+                  entity: *tide_time_to_low
+                  name: Low tide in
+                  icon: mdi:arrow-collapse-down
+            # ArveVM; not a standard card: those can't show the coming tide, only what has been
+            - type: custom:apexcharts-card
+              graph_span: 36h
+              span:
+                offset: +24h
+              now:
+                show: true
+                label: Now
+              header:
+                show: true
+                title: Tidewater
+                show_states: true
+              series:
+                - entity: *tide_prediction
+                  name: Prediction
+                  show:
+                    extremas: time
+                    in_header: before_now
+                    legend_value: false
+                  data_generator: |
+                    return entity.attributes.prediction.map((entry) => {
+                      return [new Date(entry.datetime).getTime(), entry.prediction];
+                    });
+                - entity: *tide_forecast
+                  name: Forecast
+                  show:
+                    in_header: before_now
+                    legend_value: false
+                  data_generator: |
+                    return entity.attributes.forecast.map((entry) => {
+                      return [new Date(entry.datetime).getTime(), entry.forecast];
+                    });
+                - entity: *tide_observation
+                  name: Observation
+                  show:
+                    in_header: before_now
+                    legend_value: false
+                  data_generator: |
+                    return entity.attributes.observation.filter((entry) => entry.observation !== null).map((entry) => {
+                      return [new Date(entry.datetime).getTime(), entry.observation];
+                    });
