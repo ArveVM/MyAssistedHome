@@ -70,7 +70,6 @@ cards:
         alignment: left
         chips:
 
-          - !include ../sol_cards/ha_toolbox_chip.yaml
 
           - !include ../sol_cards/cpu_chip.yaml
           

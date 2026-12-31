@@ -1,0 +1,16 @@
+# ArveVM; Admin tools - hammer badge, opens the card in a popup. Include under badges: in a view
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Admin-tools
+
+type: shortcut
+icon: mdi:hammer
+text: " " # ArveVM; a space gives only the icon, without it Home Assistant fills in a text
+color: light-grey
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      content:
+        type: vertical-stack
+        cards:
+          - !include admin_tools_card.yaml

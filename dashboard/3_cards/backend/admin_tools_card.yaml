@@ -1,0 +1,75 @@
+# ArveVM; Admin tools - tabs: links inside Home Assistant, and external links to network, server and apps
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Admin-tools
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Admin tools
+    icon: mdi:hammer
+    tap_action:
+      action: url
+      url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Admin-tools
+
+  - type: custom:tabbed-card
+    options: {}
+    styles:
+      "--mdc-theme-primary": orange
+      "--mdc-tab-text-label-color-default": var(--primary-text-color)
+      "--mdc-typography-button-font-size": 10px
+    tabs:
+      # Left: inside Home Assistant
+      - attributes:
+          label: Home Assistant
+          icon: mdi:home-assistant
+        card:
+          type: entities
+          entities:
+            - type: button
+              name: Settings
+              icon: mdi:cog
+              action_name: Open
+              tap_action:
+                action: navigate
+                navigation_path: /config/dashboard
+            - type: button
+              name: Reload YAML
+              icon: mdi:reload
+              action_name: Open
+              tap_action:
+                action: navigate
+                navigation_path: /config/tools/yaml
+
+      # Right: external systems
+      # ArveVM; INPUT - the addresses are in secrets.yaml. All must be there, or the dashboard will not load
+      - attributes:
+          label: External
+          icon: mdi:open-in-new
+        card:
+          type: entities
+          entities:
+            - type: section
+              label: Only works on the home network
+            - type: weblink
+              name: Firewall (UniFi)
+              icon: mdi:ip-network
+              url: !secret admin_tools_firewall_url
+            - type: weblink
+              name: Homepage
+              icon: mdi:view-grid
+              url: !secret admin_tools_homepage_url
+            - type: weblink
+              name: Unraid
+              icon: mdi:server
+              url: !secret admin_tools_unraid_url
+            - type: weblink
+              name: Zigbee2MQTT
+              icon: mdi:zigbee
+              url: !secret admin_tools_z2m_url
+            - type: weblink
+              name: ESPHome
+              icon: mdi:chip
+              url: !secret admin_tools_esphome_url
+            - type: weblink
+              name: Glances
+              icon: mdi:graph
+              url: !secret admin_tools_glances_url

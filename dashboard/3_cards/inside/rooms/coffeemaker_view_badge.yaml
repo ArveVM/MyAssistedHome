@@ -1,0 +1,18 @@
+# ArveVM; Coffeemaker - badge, orange when the plug is on, opens the card in a popup. Include under badges: in a view
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Coffeemaker
+
+type: entity
+entity: switch.kitchen_moccamaster_plug
+icon: mdi:coffee-maker
+color: orange
+show_icon: true
+show_state: false
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      content:
+        type: vertical-stack
+        cards:
+          - !include coffeemaker_card.yaml

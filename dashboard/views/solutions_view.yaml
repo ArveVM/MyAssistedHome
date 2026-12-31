@@ -7,8 +7,10 @@ badges:
   - !include ../sol_cards/weather_view_badge.yaml
   - !include ../3_cards/herd/hod_view_badge.yaml
   - !include ../sol_cards/openuv_view_badge.yaml
+  - !include ../3_cards/inside/rooms/coffeemaker_view_badge.yaml
   - !include ../3_cards/inside/everywhere/guest_wifi_view_badge.yaml
   - !include ../3_cards/inside/everywhere/dashboard_overview_view_badge.yaml
+  - !include ../3_cards/backend/admin_tools_view_badge.yaml
 sections:
   # ArveVM; chips from before
   - type: grid
@@ -182,9 +184,21 @@ sections:
               action: url
               url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Bokashi-Timer
       - type: heading
-        heading: 🥉 Coffeemaker
+        heading: 🥈 Coffeemaker
         heading_style: subtitle
         badges:
+          - type: button
+            text: Card
+            icon: mdi:card-text-outline
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  content:
+                    type: vertical-stack
+                    cards:
+                      - !include ../3_cards/inside/rooms/coffeemaker_card.yaml
           - type: button
             text: Wiki
             icon: mdi:book-open-variant
@@ -259,6 +273,28 @@ sections:
       - type: heading
         heading: Backend
         icon: mdi:server
+      - type: heading
+        heading: 🥇 Admin tools
+        heading_style: subtitle
+        badges:
+          - type: button
+            text: Card
+            icon: mdi:card-text-outline
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  content:
+                    type: vertical-stack
+                    cards:
+                      - !include ../3_cards/backend/admin_tools_card.yaml
+          - type: button
+            text: Wiki
+            icon: mdi:book-open-variant
+            tap_action:
+              action: url
+              url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Admin-tools
       - type: heading
         heading: 🥉 Notify
         heading_style: subtitle

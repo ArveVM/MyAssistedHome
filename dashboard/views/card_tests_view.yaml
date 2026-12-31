@@ -22,25 +22,6 @@ cards:
           # heading1:      ####################################################
           - type: markdown
             content: |
-              # Solutions - Views
-
-          - type: custom:mushroom-chips-card
-            card_mod:
-              style: |
-                ha-card {
-                  --primary-text-color: grey;
-                }
-            chips:
-              - type: template
-                icon: mdi:soccer
-                content: KidM
-                tap_action:
-                  action: navigate
-                  navigation_path: /kidm-tablet/KidM_home
-
-          # heading2:      ####################################################
-          - type: markdown
-            content: |
               # Solutions - WIP
               chips -> popup:
 
@@ -71,7 +52,6 @@ cards:
             chips:
               - !include ../sol_cards/cpu_chip.yaml
               - !include ../sol_cards/pollen_chipcard.yaml
-              - !include ../sol_cards/ha_toolbox_chip.yaml 
               - !include ../sol_cards/heater_chip.yaml
               
               - !include ../sol_cards/z2m_offline_chipcard.yaml

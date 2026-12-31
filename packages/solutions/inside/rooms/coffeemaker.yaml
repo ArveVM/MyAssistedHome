@@ -12,7 +12,7 @@ homeassistant:
         - media_player.kitchen_googlemini
       # Buttons that start/restart brew - add as many as you like (event.* or z2m sensor.*_action)
       # coffeemaker_buttons: &coffeemaker_buttons
-        # - Kitchen Switch3 has automation that trigger coffemaker_start
+        # - Kitchen Switch3 has automation that trigger coffeemaker_start
       # Which presses count, e.g. [on_l1] for button 1 on a Namron 4-gang. Empty [] = any press
       # coffeemaker_button_presses: &coffeemaker_button_presses []
 
@@ -24,7 +24,7 @@ input_number:
     icon: mdi:coffee-outline
     unit_of_measurement: min
     min: 1
-    max: 15
+    max: 40   # same as off_min, so the sliders have the same scale
     step: 1
     mode: slider
   coffeemaker_off_min:
@@ -32,7 +32,7 @@ input_number:
     icon: mdi:timer-cog-outline
     unit_of_measurement: min
     min: 1
-    max: 60
+    max: 40   # hard max, from the EU rule for coffee machines with a glass jug - see wiki
     step: 1
     mode: slider
 
@@ -84,15 +84,9 @@ script:
 automation:
   - id: coffeemaker
     alias: "_Coffeemaker"
-    description: "[coffemaker.yaml] Buttons start brew, plug ON/OFF follows timers, say when ready, turn off after runtime"
+    description: "[coffeemaker.yaml] Buttons start brew, plug ON/OFF follows timers, say when ready, turn off after runtime"
     mode: queued
     triggers:
-      # ArveVM; un-comment with the button-anchors above
-      # - trigger: state
-      #   id: button
-      #   entity_id: *coffeemaker_buttons
-      #   not_from: [unavailable, unknown]
-      #   not_to: [unavailable, unknown, ""]
       - trigger: state
         id: switch_on
         entity_id: *coffeemaker_switch
@@ -115,23 +109,9 @@ automation:
 
     variables:
       speakers: *coffeemaker_speakers
-      # presses: *coffeemaker_button_presses        # ArveVM; un-comment with the button-anchors above
 
     actions:
       - choose:
-          # ArveVM; un-comment with the button-anchors above
-          # Button pressed: start/restart brew (if it is one of the presses we listen for)
-          # event.* has the press in attribute event_type, z2m sensor.*_action has it as state
-          # - conditions:
-          #     - condition: trigger
-          #       id: button
-          #     - condition: template
-          #       value_template: >
-          #         {% set press = trigger.to_state.attributes.event_type | default(trigger.to_state.state) %}
-          #         {{ presses | count == 0 or press in presses }}
-          #   sequence:
-          #     - action: script.coffeemaker_start
-
           # Plug ON from elsewhere (dashboard, app, plug-button): start timers if not already running
           - conditions:
               - condition: trigger

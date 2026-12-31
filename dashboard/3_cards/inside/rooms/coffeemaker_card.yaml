@@ -1,0 +1,76 @@
+# ArveVM; Coffeemaker - tabs: status with start-button, and settings
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Coffeemaker
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Coffeemaker
+    icon: mdi:coffee-maker
+    tap_action:
+      action: url
+      url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Coffeemaker
+
+  - type: custom:tabbed-card
+    options: {}
+    styles:
+      "--mdc-theme-primary": orange
+      "--mdc-tab-text-label-color-default": var(--primary-text-color)
+      "--mdc-typography-button-font-size": 10px
+    tabs:
+      # Left: status and start. A tab is not a section, so the grid needs columns and square
+      - attributes:
+          label: Status
+          icon: mdi:coffee
+        card:
+          type: grid
+          columns: 2
+          square: false
+          cards:
+            # Tap the icon to turn the plug on or off. Off also cancels the timers
+            - type: tile
+              entity: switch.kitchen_moccamaster_plug
+              name: Coffeemaker
+              icon: mdi:coffee-maker
+            # Already on = new brew, the timers start again
+            - type: tile
+              entity: script.coffeemaker_start
+              name: Start
+              icon: mdi:play-circle
+              state_content: last_triggered   # when it was last started
+              tap_action:
+                action: perform-action
+                perform_action: script.coffeemaker_start
+              icon_tap_action:
+                action: perform-action
+                perform_action: script.coffeemaker_start
+            - type: tile
+              entity: timer.coffeemaker_ready
+              name: Ready in
+            - type: tile
+              entity: timer.coffeemaker_off
+              name: Turns off in
+
+      # Right: settings
+      - attributes:
+          label: Settings
+          icon: mdi:cog
+        card:
+          type: vertical-stack
+          cards:
+            - type: tile
+              entity: input_number.coffeemaker_ready_min
+              name: Ready after
+              features:
+                - type: numeric-input
+                  style: slider
+            - type: tile
+              entity: input_number.coffeemaker_off_min
+              name: Turns off after
+              features:
+                - type: numeric-input
+                  style: slider
+            - type: markdown
+              content: |
+                Both are counted from the start. **Ready after** must be shorter than **Turns off after**, or there is no "ready" message.
+
+                Changes apply from the next start.
