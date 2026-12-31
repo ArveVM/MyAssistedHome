@@ -18,7 +18,6 @@ cards:
             chips:
               - type: back
               - type: menu
-              - !include ../sol_cards/dashboard_chipcard.yaml
 
           # heading1:      ####################################################
           - type: markdown

@@ -6,6 +6,9 @@ cards:
   - type: heading
     heading: Find my device
     icon: mdi:cellphone-link
+    tap_action:
+      action: url
+      url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Find-My-Device
 
   - type: tile
     entity: select.find_my_device

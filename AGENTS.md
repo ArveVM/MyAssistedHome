@@ -28,12 +28,34 @@ There is no build, lint or test tooling. Before a reload or restart, the config 
 `configuration.yaml` holds almost nothing besides `homeassistant: packages: !include_dir_named packages` and the trusted-network auth providers, which must stay there. Everything else is a package under `packages/`:
 
 - `packages/integrations/` covers **functionality**: one file per integration or core domain (recorder, http, lovelace, nordpool, tts, …). `default_config.yaml` pulls in the UI-managed `automations.yaml`, `scenes.yaml` and `scripts.yaml` from the root.
-- `packages/solutions/` covers **solutions**: ArveVM's own grouping of everything needed to automate one thing (hotwater SoC, heaters, pwrctrl power control, hastats, …). `solutions/general/` holds house-wide solutions (e.g. `notify.yaml`), `solutions/areas/` holds per-room or per-device solutions, and `solutions/pwrctrl/` holds the power-control family. Some solutions sit next to a `.md` file of notes.
+- `packages/solutions/` covers **solutions**: ArveVM's own grouping of everything needed to automate one thing (hotwater SoC, heaters, pwrctrl power control, hastats, …). Sorted in folders by category, see below. `solutions/general/`, `solutions/areas/`, `solutions/pwrctrl/` and files directly in `solutions/` are the old places. Some solutions sit next to a `.md` file of notes.
 - `packages/solutions_draft/` holds work in progress. It is git-ignored but **loaded by HA** like any other package. Dependencies between draft and published packages are fine and expected while restructuring.
 
 `!include_dir_named` recurses into subfolders and uses the **file name (without extension) as the package name**. File names must be unique across all of `packages/`, even in different subfolders, or HA rejects the config. Files without a `.yaml` extension (e.g. `kids_linen_copy.yamlssss`) are deliberately parked and not loaded.
 
 Solutions are being restructured **one at a time** (a 10+ month job). Work only on the solution the user names. Don't sweep or bulk-change other solutions unless asked.
+
+### Every solution has one category
+
+Classify the solution first. Choose by what the solution is about, not by where it's shown.
+
+| Category | What goes there |
+|---|---|
+| `energy` | Power, prices, hot water, and signals to the heaters |
+| `herd` | People, pets and cars: everything that can wander off or must be fed |
+| `inside / rooms` | One room. The room owns its lights, heaters, doors and smoke detectors |
+| `inside / everywhere` | The whole house, e.g. vacation status |
+| `outside` | Garden, weather, cameras, mail |
+| `backend` | Home Assistant itself, server and network, and building blocks that other solutions use (e.g. `notify.yaml`) |
+| `misc` | Tests, and what doesn't fit anywhere else |
+
+The rest follows the category:
+- **Package:** the folder with the same name in `packages/solutions/`
+- **Cards:** the folder with the same name in `dashboard/3_cards/`
+- **Wiki:** **Area** in the summary box, with the room in brackets: `herd`, `inside / rooms (kitchen)`
+- **Solutions tab** (`views/solutions_view.yaml`): the section it is listed in
+
+Move a solution's package and cards together, and only when the solution is updated: a card without Mushroom, and a wiki page in the new layout. If it has no card, the page is enough. Check `.gitignore` first: private files are listed by path, and a moved file can become public.
 
 ### Conventions used in package files
 
@@ -63,8 +85,9 @@ Solutions are being restructured **one at a time** (a 10+ month job). Work only 
 
 `packages/integrations/lovelace.yaml` keeps the default UI dashboards in storage mode and adds YAML dashboards (dashboard keys must contain a hyphen). Each YAML dashboard file includes `views/*.yaml`, and the views `!include` reusable cards:
 
-- `sol_cards/` has one `<solution>_card.yaml` and/or `<solution>_chip.yaml` per solution. A chip file must be included under the `chips:` list of a `custom:mushroom-chips-card`.
-- `area_cards/` and `backend_cards/` hold per-area cards and server/Unraid cards.
+- **Cards** live in `3_cards/<category>/`. Name them `<solution>_card.yaml`, and `<solution>_view_badge.yaml` for a badge at the top of a view.
+- `sol_cards/`, `area_cards/` and `backend_cards/` are the old folders. Move a solution's cards together with its package, see above, and update its `!include` lines and wiki links.
+- **Avoid Mushroom in new design.** Use what comes with Home Assistant (tile, heading, badges). Existing `_chip.yaml` files are Mushroom chips, and must be included under the `chips:` list of a `custom:mushroom-chips-card`.
 - Card files reuse the same `package.node_anchors` header trick for local variables. Some use the `lovelace_gen` custom component for Jinja and variable injection into included cards.
 - **New views, dashboards and cards are always made in YAML** here, not in the GUI, so they stay structured and can be shared. Existing GUI dashboards can stay until they are cleaned up or moved.
 - **Logic belongs in the package.** A solution is its package, its card and its wiki page together.
@@ -77,9 +100,9 @@ Solutions are being restructured **one at a time** (a 10+ month job). Work only 
 Each solution must have its own page in the wiki repo, named `Solution-<Name>.md` (e.g. `Solution-HAstats.md`, `Solution-PowerControl-Limit-Hour.md`). Wiki page names use hyphens, so `Solution-Foo-Bar.md` becomes the URL `.../wiki/Solution-Foo-Bar`.
 
 - **New solution:** use the restructured layout. `Solution-Bokashi-Timer.md` is the reference until `Solution-_-template-New-Solution.md` is updated. The layout is:
-  - A summary box (`> **What:** … **Status:** draft|testing|live · **Area:** · **Label:** … **Config:** … **Cards:** … **Requirements:**`). List the files on the same line as **Config** and **Cards** (cards and chips), separated by ` · `. Leave out **Cards** if there is no card. If someone deserves credit for the idea, add a `> **Credits:** …` line right below **What**, with a link. Leave it out if there is no one to credit; there is no separate Credits chapter.
+  - A summary box (`> **What:** … **Status:** draft|testing|live · **Area:** · **Label:** … **HA config:** … **Cards:** … **Requirements:**`). List the files on the same line as **HA config** and **Cards** (cards and chips), separated by ` · `. Leave out **Cards** if there is no card. If the Dashboard chapter has pictures, write only `**Cards:** see [Dashboard](#dashboard)` in the box. **Area** is the solution's category. If someone deserves credit for the idea, add a `> **Credits:** …` line right below **What**, with a link. Leave it out if there is no one to credit; there is no separate Credits chapter.
   - Why (with a "Scope / not included" line).
-  - Dashboard: the card, with pictures if there are any.
+  - Dashboard: the card, with pictures if there are any. A picture of a card or badge always has a link to its config beside it: a table with one row per card or badge, `| Preview | File | What it is |`, where the file name is the link. `Solution-Guest-wifi-code-presentation.md` is the example.
   - "How can you adopt this solution?": a link to the shared "How to copy/install one of my solutions" guide in `2.1-HA-base-configuration.md`, plus the anchor names and settings. Don't repeat the generic install or anchor instructions on each page.
   - How it works (a small Mermaid flowchart plus short bullets).
   - Troubleshooting (solution-specific only).
@@ -94,7 +117,7 @@ Each solution must have its own page in the wiki repo, named `Solution-<Name>.md
 
 The wiki is its own git repo (branch `master`). Its commits are separate from this repo's.
 
-Adding a solution touches four places: the package in `packages/solutions/`, its card or chip in `dashboard/sol_cards/`, an `!include` line in the right view (`views/solutions_view.yaml` or `solutions_draft_view.yaml`), and its `Solution-<Name>.md` wiki page.
+Adding a solution touches four places: the package in `packages/solutions/`, its card and badge in `dashboard/3_cards/<category>/`, an `!include` line in the right view (`views/solutions_view.yaml` or `solutions_draft_view.yaml`), and its `Solution-<Name>.md` wiki page.
 
 ## Git / what's published
 

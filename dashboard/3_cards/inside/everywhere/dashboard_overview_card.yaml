@@ -1,0 +1,123 @@
+# ArveVM; Dashboard overview - list of dashboards, tap one to go there
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Dashboard-overview
+
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Dashboard overview
+    icon: mdi:tablet-dashboard
+    tap_action:
+      action: url
+      url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Dashboard-overview
+
+  # ArveVM; INPUT - change to your own dashboards. The sequence goes to the dashboard and closes the popup
+  - type: entities
+    entities:
+      - type: section
+        label: Solutions
+      - type: button
+        icon: mdi:head-lightbulb-outline
+        name: Solutions - Work In Progress
+        action_name: Open
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.sequence
+            data:
+              sequence:
+                - service: browser_mod.navigate
+                  data:
+                    path: /solutions-overview/solutions_wip
+                - service: browser_mod.close_popup
+      - type: button
+        icon: mdi:head-lightbulb-outline
+        name: Solutions - completed
+        action_name: Open
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.sequence
+            data:
+              sequence:
+                - service: browser_mod.navigate
+                  data:
+                    path: /solutions-overview/solutions
+                - service: browser_mod.close_popup
+      - type: section
+        label: Nest Hub
+      - type: button
+        icon: mdi:tablet
+        name: Nest Hub
+        action_name: Open
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.sequence
+            data:
+              sequence:
+                - service: browser_mod.navigate
+                  data:
+                    path: /nest-hub/nest_hub
+                - service: browser_mod.close_popup
+      - type: section
+        label: Kitchen
+      - type: button
+        icon: mdi:tablet-dashboard
+        name: Kitchen Tablet
+        action_name: Open
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.sequence
+            data:
+              sequence:
+                - service: browser_mod.navigate
+                  data:
+                    path: /kitchen-tablet
+                - service: browser_mod.close_popup
+      - type: section
+        label: Mobile
+      - type: button
+        icon: mdi:cellphone
+        name: Mobile
+        action_name: Open
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.sequence
+            data:
+              sequence:
+                - service: browser_mod.navigate
+                  data:
+                    path: /mobile-dashboard/Home_mobile
+                - service: browser_mod.close_popup
+      - type: section
+        label: Kids
+      - type: button
+        icon: mdi:account-multiple
+        name: KidS
+        action_name: Open
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.sequence
+            data:
+              sequence:
+                - service: browser_mod.navigate
+                  data:
+                    path: /kids-tablet
+                - service: browser_mod.close_popup
+      - type: button
+        icon: mdi:account-multiple
+        name: KidM
+        action_name: Open
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.sequence
+            data:
+              sequence:
+                - service: browser_mod.navigate
+                  data:
+                    path: /kidm-tablet
+                - service: browser_mod.close_popup

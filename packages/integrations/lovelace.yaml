@@ -36,7 +36,7 @@ lovelace:
       title: Solutions
       icon: mdi:head-lightbulb-outline
       show_in_sidebar: true
-      filename: dashboard/solutions_dashboard.yaml
+      filename: dashboard/1_dashboards/solutions_dashboard.yaml
 
     kids-tablet:
       mode: yaml

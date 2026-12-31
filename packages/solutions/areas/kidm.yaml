@@ -61,7 +61,7 @@ script:
         data:
           entity_id: media_player.smartclock_kidm
           message: i morgon vert ein fin dag,, sov godt
-          language: "nopackages/solutions_draft"
+          language: "no"
       - delay:
           hours: 0
           minutes: 0

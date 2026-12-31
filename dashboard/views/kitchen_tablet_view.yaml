@@ -79,4 +79,4 @@ cards:
         detail: true
 
   # # ----------  Solutions -----------
-  - !include ../sol_cards/hod_card.yaml
+  - !include ../3_cards/herd/hod_card.yaml

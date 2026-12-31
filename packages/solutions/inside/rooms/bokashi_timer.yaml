@@ -113,7 +113,7 @@ script:
           value: 0
 
   # ArveVM; one script for start and stop. Only batch 3 so far, batch 1 and 2 still have their own scripts
-  #   Batch 3 is started/stopped from the button on the card (dashboard/sol_cards/bokashi_timer_card.yaml, tab Batches)
+  #   Batch 3 is started/stopped from the button on the card (dashboard/3_cards/inside/rooms/bokashi_timer_card.yaml, tab Batches)
   #   The button calls this script with batch: 3 and command: start or stop
   bokashi_batch_control:
     alias: "Bokashi batch control"

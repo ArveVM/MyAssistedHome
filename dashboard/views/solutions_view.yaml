@@ -5,7 +5,10 @@ path: "solutions"
 # ArveVM; test of badges instead of Mushroom chips
 badges:
   - !include ../sol_cards/weather_view_badge.yaml
+  - !include ../3_cards/herd/hod_view_badge.yaml
   - !include ../sol_cards/openuv_view_badge.yaml
+  - !include ../3_cards/inside/everywhere/guest_wifi_view_badge.yaml
+  - !include ../3_cards/inside/everywhere/dashboard_overview_view_badge.yaml
 sections:
   # ArveVM; chips from before
   - type: grid
@@ -20,7 +23,6 @@ sections:
         chips:
           - type: back
           - type: menu
-          - !include ../sol_cards/dashboard_chipcard.yaml
 
       # heading:
       - type: markdown
@@ -30,7 +32,6 @@ sections:
       - type: custom:mushroom-chips-card
         chips:
           # max 8 chip is suitable for mobile device view
-          - !include ../sol_cards/dashboard_chipcard.yaml
             # camera - need to update solution doc
           - !include ../sol_cards/roberto_chip.yaml
             # plants - need to update solution doc
@@ -51,16 +52,15 @@ sections:
 
       # - !include ../_cards_old/kids_linen.yaml
 
-  # ArveVM; one section per grade. Move a solution here when its grade changes in the wiki (3.4-Quality-Scale)
+  # ArveVM; one section per category, the same as the folders in dashboard/3_cards (energy, backend and misc have no solutions here yet)
+  #   The icon shows the grade: change it when the grade changes on the wiki. Best grade first
   - type: grid
     cards:
       - type: heading
-        heading: 🥇 Gold
-        tap_action:
-          action: url
-          url_path: https://github.com/ArveVM/MyAssistedHome/wiki/3.4-Quality-Scale
+        heading: Herd
+        icon: mdi:paw
       - type: heading
-        heading: Guest wifi
+        heading: 🥇 Find My Device
         heading_style: subtitle
         badges:
           - type: button
@@ -74,23 +74,65 @@ sections:
                   content:
                     type: vertical-stack
                     cards:
-                      - !include ../sol_cards/guest_wifi_card.yaml
+                      - !include ../3_cards/herd/find_my_device_card.yaml
+          - type: button
+            text: Wiki
+            icon: mdi:book-open-variant
+            tap_action:
+              action: url
+              url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Find-My-Device
+      - type: heading
+        heading: 🥈 Helper Of The Day
+        heading_style: subtitle
+        badges:
+          - type: button
+            text: Card
+            icon: mdi:card-text-outline
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  content:
+                    type: vertical-stack
+                    cards:
+                      - !include ../3_cards/herd/hod_card.yaml
+          - type: button
+            text: Wiki
+            icon: mdi:book-open-variant
+            tap_action:
+              action: url
+              url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Helper-Of-The-Day
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Inside - everywhere
+        icon: mdi:home
+      - type: heading
+        heading: 🥇 Guest wifi
+        heading_style: subtitle
+        badges:
+          - type: button
+            text: Card
+            icon: mdi:card-text-outline
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  content:
+                    type: vertical-stack
+                    cards:
+                      - !include ../3_cards/inside/everywhere/guest_wifi_card.yaml
           - type: button
             text: Wiki
             icon: mdi:book-open-variant
             tap_action:
               action: url
               url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Guest-wifi-code-presentation
-
-  - type: grid
-    cards:
       - type: heading
-        heading: 🥈 Silver
-        tap_action:
-          action: url
-          url_path: https://github.com/ArveVM/MyAssistedHome/wiki/3.4-Quality-Scale
-      - type: heading
-        heading: Bokashi Timer
+        heading: 🥇 Dashboard overview
         heading_style: subtitle
         badges:
           - type: button
@@ -104,23 +146,43 @@ sections:
                   content:
                     type: vertical-stack
                     cards:
-                      - !include ../sol_cards/bokashi_timer_card.yaml
+                      - !include ../3_cards/inside/everywhere/dashboard_overview_card.yaml
+          - type: button
+            text: Wiki
+            icon: mdi:book-open-variant
+            tap_action:
+              action: url
+              url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Dashboard-overview
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Inside - rooms
+        icon: mdi:home
+      - type: heading
+        heading: 🥈 Bokashi Timer
+        heading_style: subtitle
+        badges:
+          - type: button
+            text: Card
+            icon: mdi:card-text-outline
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  content:
+                    type: vertical-stack
+                    cards:
+                      - !include ../3_cards/inside/rooms/bokashi_timer_card.yaml
           - type: button
             text: Wiki
             icon: mdi:book-open-variant
             tap_action:
               action: url
               url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Bokashi-Timer
-
-  - type: grid
-    cards:
       - type: heading
-        heading: 🥉 Bronze
-        tap_action:
-          action: url
-          url_path: https://github.com/ArveVM/MyAssistedHome/wiki/3.4-Quality-Scale
-      - type: heading
-        heading: Coffeemaker
+        heading: 🥉 Coffeemaker
         heading_style: subtitle
         badges:
           - type: button
@@ -130,7 +192,35 @@ sections:
               action: url
               url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Coffeemaker
       - type: heading
-        heading: Environment
+        heading: 🥉 Woodburner
+        heading_style: subtitle
+        badges:
+          - type: button
+            text: Card
+            icon: mdi:card-text-outline
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  content:
+                    type: vertical-stack
+                    cards:
+                      - !include ../sol_cards/woodburner_card.yaml
+          - type: button
+            text: Wiki
+            icon: mdi:book-open-variant
+            tap_action:
+              action: url
+              url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Woodburner
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Outside
+        icon: mdi:tree
+      - type: heading
+        heading: 🥉 Environment
         heading_style: subtitle
         badges:
           - type: button
@@ -163,52 +253,14 @@ sections:
             tap_action:
               action: url
               url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Environment
+
+  - type: grid
+    cards:
       - type: heading
-        heading: Find My Device
-        heading_style: subtitle
-        badges:
-          - type: button
-            text: Card
-            icon: mdi:card-text-outline
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  content:
-                    type: vertical-stack
-                    cards:
-                      - !include ../sol_cards/find_my_device_card.yaml
-          - type: button
-            text: Wiki
-            icon: mdi:book-open-variant
-            tap_action:
-              action: url
-              url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Find-My-Device
+        heading: Backend
+        icon: mdi:server
       - type: heading
-        heading: Helper Of The Day
-        heading_style: subtitle
-        badges:
-          - type: button
-            text: Card
-            icon: mdi:card-text-outline
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  content:
-                    type: vertical-stack
-                    cards:
-                      - !include ../sol_cards/hod_card.yaml
-          - type: button
-            text: Wiki
-            icon: mdi:book-open-variant
-            tap_action:
-              action: url
-              url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Helper-Of-The-Day
-      - type: heading
-        heading: Notify
+        heading: 🥉 Notify
         heading_style: subtitle
         badges:
           - type: button
@@ -217,25 +269,10 @@ sections:
             tap_action:
               action: url
               url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Notify
-      - type: heading
-        heading: Woodburner
-        heading_style: subtitle
-        badges:
-          - type: button
-            text: Card
-            icon: mdi:card-text-outline
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  content:
-                    type: vertical-stack
-                    cards:
-                      - !include ../sol_cards/woodburner_card.yaml
-          - type: button
-            text: Wiki
-            icon: mdi:book-open-variant
-            tap_action:
-              action: url
-              url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Woodburner
+
+  # What the icons mean
+  - type: grid
+    cards:
+      - type: markdown
+        content: |
+          🥉 🥈 🥇 show [how complete a solution is](https://github.com/ArveVM/MyAssistedHome/wiki/3.4-Quality-Scale)

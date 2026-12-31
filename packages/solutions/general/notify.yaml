@@ -33,7 +33,8 @@ script:
         description: "One or more speakers (overrides floor)"
         selector:
           entity:
-            domain: media_player
+            filter:
+              domain: media_player
             multiple: true
       floor:
         description: "All 'announce'-labelled speakers on this floor. Empty = all 'announce'-speakers"

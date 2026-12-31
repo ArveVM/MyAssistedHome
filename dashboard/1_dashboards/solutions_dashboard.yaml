@@ -6,11 +6,11 @@
 title: "Solutions Dashboard"
 views:
   # first "the work in progress solutions"
-  - !include views/solutions_draft_view.yaml
+  - !include ../views/solutions_draft_view.yaml
 
   # then "main view,, the finished solutions"
-  - !include views/solutions_view.yaml
-  - !include views/section_test.yaml
+  - !include ../views/solutions_view.yaml
+  - !include ../views/section_test.yaml
   # test cards, moved from "Solutions WIP"
-  - !include views/card_tests_view.yaml
-  - !include views/kitchen_tablet_view.yaml
+  - !include ../views/card_tests_view.yaml
+  - !include ../views/kitchen_tablet_view.yaml

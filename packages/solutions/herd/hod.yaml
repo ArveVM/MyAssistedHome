@@ -81,6 +81,21 @@ script:
         data:
           timestamp: "{{ now().timestamp() }}"
 
+  hod_refresh_calendar:
+    alias: "HoD refresh calendar"
+    description: "Sync the calendar now, then read today's helper again"
+    icon: mdi:calendar-sync
+    mode: single
+    max_exceeded: silent
+    sequence:
+      # ArveVM; waits until the calendar is synced (Google/CalDAV)
+      - action: homeassistant.update_entity
+        data:
+          entity_id:
+            - *hod_calendar
+      # ArveVM; makes sensor.hod_helper read the calendar, see the triggers under template:
+      - event: hod_refresh
+
 
 automation:
   - id: hod
@@ -146,6 +161,8 @@ template:
         event: start
       - trigger: event
         event_type: event_template_reloaded
+      - trigger: event
+        event_type: hod_refresh      # from script.hod_refresh_calendar
       - trigger: time
         at: "00:00:10"
       - trigger: time_pattern

@@ -1,0 +1,16 @@
+# ArveVM; Helper of the Day (HoD) - badge with today's helper, opens the card in a popup. Include under badges: in a view
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Helper-Of-The-Day
+
+type: entity
+entity: sensor.hod_helper
+show_icon: true
+show_state: true
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      content:
+        type: vertical-stack
+        cards:
+          - !include hod_card.yaml
