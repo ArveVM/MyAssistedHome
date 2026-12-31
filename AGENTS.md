@@ -28,7 +28,7 @@ There is no build, lint or test tooling. Before a reload or restart, the config 
 `configuration.yaml` holds almost nothing besides `homeassistant: packages: !include_dir_named packages` and the trusted-network auth providers, which must stay there. Everything else is a package under `packages/`:
 
 - `packages/integrations/` covers **functionality**: one file per integration or core domain (recorder, http, lovelace, nordpool, tts, …). `default_config.yaml` pulls in the UI-managed `automations.yaml`, `scenes.yaml` and `scripts.yaml` from the root.
-- `packages/solutions/` covers **solutions**: ArveVM's own grouping of everything needed to automate one thing (hotwater SoC, heaters, pwrctrl power control, hastats, …). Sorted in folders by category, see below. `solutions/general/`, `solutions/areas/`, `solutions/pwrctrl/` and files directly in `solutions/` are the old places. Some solutions sit next to a `.md` file of notes.
+- `packages/solutions/` covers **solutions**: ArveVM's own grouping of everything needed to automate one thing (hotwater SoC, heaters, pwrctrl power control, hastats, …). Sorted in folders by category, see below. `solutions/areas/`, `solutions/pwrctrl/` and files directly in `solutions/` are the old places. Some solutions sit next to a `.md` file of notes.
 - `packages/solutions_draft/` holds work in progress. It is git-ignored but **loaded by HA** like any other package. Dependencies between draft and published packages are fine and expected while restructuring.
 
 `!include_dir_named` recurses into subfolders and uses the **file name (without extension) as the package name**. File names must be unique across all of `packages/`, even in different subfolders, or HA rejects the config. Files without a `.yaml` extension (e.g. `kids_linen_copy.yamlssss`) are deliberately parked and not loaded.
@@ -69,7 +69,7 @@ Move a solution's package and cards together, and only when the solution is upda
 - **One main script per solution** (e.g. `script.coffeemaker_start`). Buttons, dashboards, voice, NFC tags and other automations call it, so a new input never needs changes in the solution. A device's own automation (e.g. `kitchen_switch3.yaml` for the Namron K8) calls that script instead of being listed in the solution.
   - **Ask first:** for a new solution, ask whether the action can be started from more than one source (button, dashboard, voice, NFC, other solutions). If yes, put it in the main script. If it only ever runs from its own trigger (e.g. one message at a set time), put the actions directly in the automation and skip the script.
 - **One automation per solution** where practical: trigger `id:`s plus a `choose:` with one branch per trigger.
-- **Messages:** speak with `script.announce` (fields `message`, `speakers` or `floor`, `volume`) and push to phones with `script.notify_phones` (`group: parents|kids|family`, `message`, `title`, `data`, `persistent`). Both are in `solutions/general/notify.yaml`. Use them instead of calling `tts.*` or `notify.*` directly.
+- **Messages:** speak with `script.announce` (fields `message`, `speakers` or `floor`, `volume`) and push to phones with `script.notify_phones` (`group: parents|kids|family`, `message`, `title`, `data`, `persistent`). Examples: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Notify. Use them instead of calling `tts.*` or `notify.*` directly.
 
 ### Writing YAML (rules)
 
@@ -103,7 +103,7 @@ Each solution must have its own page in the wiki repo, named `Solution-<Name>.md
   - A summary box (`> **What:** … **Status:** draft|testing|live · **Area:** · **Label:** … **HA config:** … **Cards:** … **Requirements:**`). List the files on the same line as **HA config** and **Cards** (cards and chips), separated by ` · `. Leave out **Cards** if there is no card. If the Dashboard chapter has pictures, write only `**Cards:** see [Dashboard](#dashboard)` in the box. **Area** is the solution's category. If someone deserves credit for the idea, add a `> **Credits:** …` line right below **What**, with a link. Leave it out if there is no one to credit; there is no separate Credits chapter.
   - Why (with a "Scope / not included" line).
   - Dashboard: the card, with pictures if there are any. A picture of a card or badge always has a link to its config beside it: a table with one row per card or badge, `| Preview | File | What it is |`, where the file name is the link. `Solution-Guest-wifi-code-presentation.md` is the example.
-  - "How can you adopt this solution?": a link to the shared "How to copy/install one of my solutions" guide in `Base-configuration.md`, plus the anchor names and settings. Don't repeat the generic install or anchor instructions on each page.
+  - "How can you adopt this solution?": a link to the shared "How to copy/install one of my solutions" guide in `Base-configuration.md`, plus the inputs (anchors) and settings. Don't repeat the generic install or anchor instructions on each page.
   - How it works (a small Mermaid flowchart plus short bullets).
   - Troubleshooting (solution-specific only).
   - "Revert / options from custom", only if the solution uses custom parts (not standard Home Assistant): how to do without each of them.
