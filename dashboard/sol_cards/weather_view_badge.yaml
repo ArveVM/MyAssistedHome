@@ -1,0 +1,17 @@
+# ArveVM; Environment - weather badge, opens the weather popup. Include under badges: in a view
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Environment
+
+type: entity
+entity: weather.mylocation
+show_icon: true
+show_state: true
+state_content: temperature
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      content:
+        type: vertical-stack
+        cards:
+          - !include weather_card.yaml

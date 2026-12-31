@@ -11,4 +11,5 @@ frontend:
   # http://192.168.2.141:8121/hacs/repository/190927524
   extra_module_url:            
   #   - /local/card-mod.js    
-    - /hacsfiles/lovelace-card-mod/card-mod.js
+  # ArveVM; must be exactly the same address as under Settings > Dashboards > Resources, change both when card-mod is updated
+    - /local/community/lovelace-card-mod/card-mod.js?v=190927524-v4.2.1

@@ -19,18 +19,24 @@ tabs:
             - type: weather-forecast
               entity: weather.mylocation
               secondary_info_attribute: wind_speed
+              forecast_type: daily
               name: MyLocation
               show_current: true
               show_forecast: true
             - type: weather-forecast
-              entity: weather.mylocation_hourly
+              entity: weather.mylocation
+              forecast_type: hourly
               secondary_info_attribute: wind_bearing
               show_current: false
               show_forecast: true
-            - type: iframe
-              url: !secret yr_weather_link
-              # aspect_ratio: 110%
-              aspect_ratio: 110%
+            # ArveVM; a button, not an iframe: browser_mod turns off back/swipe for popups with an iframe inside
+            - type: button
+              name: Open yr.no
+              icon: mdi:open-in-new
+              icon_height: 24px
+              tap_action:
+                action: url
+                url_path: !secret yr_weather_link
 
   - attributes:
       label: Sun and moon

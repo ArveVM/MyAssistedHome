@@ -1,0 +1,18 @@
+# ArveVM; Environment - UV badge, red when sun protection is needed, opens the UV popup. Include under badges: in a view
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Environment
+
+type: entity
+entity: binary_sensor.protection_window
+icon: mdi:sunglasses
+color: red
+show_icon: true
+show_state: false
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      content:
+        type: vertical-stack
+        cards:
+          - !include openuv_card.yaml

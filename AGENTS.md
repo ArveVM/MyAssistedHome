@@ -77,7 +77,7 @@ Solutions are being restructured **one at a time** (a 10+ month job). Work only 
 Each solution must have its own page in the wiki repo, named `Solution-<Name>.md` (e.g. `Solution-HAstats.md`, `Solution-PowerControl-Limit-Hour.md`). Wiki page names use hyphens, so `Solution-Foo-Bar.md` becomes the URL `.../wiki/Solution-Foo-Bar`.
 
 - **New solution:** use the restructured layout. `Solution-Bokashi-Timer.md` is the reference until `Solution-_-template-New-Solution.md` is updated. The layout is:
-  - A summary box (`> **What:** … **Status:** draft|testing|live · **Area:** · **Label:** … **Files:** … **Requirements:**`). If someone deserves credit for the idea, add a `> **Credits:** …` line right below **What**, with a link. Leave it out if there is no one to credit; there is no separate Credits chapter.
+  - A summary box (`> **What:** … **Status:** draft|testing|live · **Area:** · **Label:** … **Config:** … **Cards:** … **Requirements:**`). List the files on the same line as **Config** and **Cards** (cards and chips), separated by ` · `. Leave out **Cards** if there is no card. If someone deserves credit for the idea, add a `> **Credits:** …` line right below **What**, with a link. Leave it out if there is no one to credit; there is no separate Credits chapter.
   - Why (with a "Scope / not included" line).
   - Dashboard: the card, with pictures if there are any.
   - "How can you adopt this solution?": a link to the shared "How to copy/install one of my solutions" guide in `2.1-HA-base-configuration.md`, plus the anchor names and settings. Don't repeat the generic install or anchor instructions on each page.

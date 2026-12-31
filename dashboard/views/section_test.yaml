@@ -5,21 +5,7 @@ visible:
 max_columns: 4
 title: SectionTest
 path: sectiontest
+# ArveVM; empty view for testing new cards
 sections:
   - type: grid
-    cards:
-      - type: heading
-        icon: mdi:fridge
-        heading: Kitchen
-        heading_style: title
-      - type: tile
-        entity: sensor.priceanalyzer_main
-        vertical: false
-        hide_state: false
-        show_entity_picture: false
-        name: Straumpris
-      - type: tile
-        entity: device_tracker.dad_mobile
-  - type: grid
-    cards:
-      - !include ../sol_cards/bokashi_timer_card.yaml
+    cards: []

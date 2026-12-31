@@ -60,15 +60,24 @@ tabs:
           name: temperature
           type: area
           color: yellow
-        - entity: weather.mylocation_hourly
+        # ArveVM; logic in the card: fetches the hourly forecast, since weather entities no longer have it as an attribute
+        - entity: weather.mylocation
           yaxis_id: temperature
           extend_to: end
           name: temperature
           type: area
           color: red
           data_generator: |
-            return entity.attributes.forecast.map((entry) => {
-              return [new Date(entry.datetime), entry.temperature];
+            const result = await hass.callWS({
+              type: 'call_service',
+              domain: 'weather',
+              service: 'get_forecasts',
+              service_data: { type: 'hourly' },
+              target: { entity_id: 'weather.mylocation' },
+              return_response: true
+            });
+            return result.response['weather.mylocation'].forecast.map((entry) => {
+              return [new Date(entry.datetime).getTime(), entry.temperature];
             });      
 
   - attributes:

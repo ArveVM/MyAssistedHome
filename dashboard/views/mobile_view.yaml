@@ -2,6 +2,12 @@ title: "Home"
 path: "Home_mobile"
 
 
+# ArveVM; test of view badges instead of the Mushroom chips
+badges:
+  - !include ../sol_cards/weather_view_badge.yaml
+  - !include ../sol_cards/camera_view_badge.yaml
+  - !include ../sol_cards/guest_wifi_view_badge.yaml
+
 cards:
   # # ----------  Chips-row 0 -----------
   - type: custom:swipe-card
@@ -23,7 +29,6 @@ cards:
         chips:
           - !include ../sol_cards/dashboard_chipcard.yaml
 
-          - !include ../sol_cards/guest_wifi_chip.yaml
           
           - !include ../sol_cards/adguard_chip.yaml
 

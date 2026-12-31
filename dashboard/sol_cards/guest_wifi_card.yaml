@@ -1,12 +1,15 @@
-# Solution Guest wifi: - https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Guest-wifi-code-presentation
-
-
+# ArveVM; Guest wifi - shows a picture with the guest wifi code
+# Wiki: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Guest-wifi-code-presentation
 
 type: vertical-stack
 cards:
-  - type: markdown
-    content: |
-      ## [Solution: Guest wifi-code presentation](https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Guest-wifi-code-presentation)   
+  - type: heading
+    heading: Guest wifi
+    icon: mdi:wifi
+    tap_action:
+      action: url
+      url_path: https://github.com/ArveVM/MyAssistedHome/wiki/Solution-Guest-wifi-code-presentation
+
   - type: picture
     image: /local/images/guest_wifi.jpg
     tap_action:

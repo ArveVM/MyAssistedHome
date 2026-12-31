@@ -26,8 +26,6 @@ cards:
 
           - !include ../sol_cards/camera_chip.yaml
 
-          - !include ../sol_cards/guest_wifi_chip.yaml
-
           - !include ../sol_cards/adguard_chip.yaml
           
 
